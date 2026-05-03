@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse · by Acko Insurance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  /* ─── RESET & BASE ─── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #080808;
+    --void: #0e0e0e;
+    --surface: #141414;
+    --card: #1a1a1a;
+    --border: rgba(255,255,255,0.08);
+    --border-mid: rgba(255,255,255,0.14);
+    --white: #F2EDE4;
+    --white-dim: rgba(242,237,228,0.78);
+    --white-ghost: rgba(242,237,228,0.42);
+    --accent: #C8A96E;
+    --accent-dim: rgba(200,169,110,0.18);
+    --red: #C0392B;
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'DM Sans', sans-serif;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-sans);
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ─── CUSTOM CURSOR ─── */
+  #cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s var(--ease-out), height 0.3s var(--ease-out), background 0.3s;
+    mix-blend-mode: difference;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(200,169,110,0.5);
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: width 0.5s var(--ease-out), height 0.5s var(--ease-out), opacity 0.3s;
+  }
+  body:hover #cursor-ring { opacity: 1; }
+  body.hovering #cursor { width: 18px; height: 18px; background: var(--white); }
+  body.hovering #cursor-ring { width: 56px; height: 56px; opacity: 0.4; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 48px;
+    height: 56px;
+  }
+  nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(8,8,8,0.9), transparent);
+    pointer-events: none;
+  }
+  .nav-breadcrumb {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+    text-decoration: none;
+    position: relative;
+    z-index: 1;
+    transition: color 0.3s;
+  }
+  .nav-breadcrumb:hover { color: var(--white); }
+  .nav-breadcrumb span { color: var(--accent); }
+  .nav-menu {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    cursor: none;
+    padding: 8px;
+  }
+  .nav-menu span {
+    display: block;
+    width: 22px; height: 1px;
+    background: var(--white-dim);
+    transition: transform 0.3s, opacity 0.3s, background 0.3s;
+  }
+  .nav-menu:hover span { background: var(--white); }
+  .nav-menu:hover span:first-child { transform: translateX(4px); }
+  .nav-menu:hover span:last-child { transform: translateX(-4px); }
+
+
+  /* ══ GLOBAL NAV ══ */
+  #pt-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #080808; opacity: 0; pointer-events: none;
+    transition: opacity .5s cubic-bezier(.65,0,.35,1);
+  }
+  #pt-overlay.leave { opacity: 1; pointer-events: all; }
+
+  .g-nav {
+    position: fixed; top: 0; left: 0; right: 0; height: 56px;
+    z-index: 500; display: flex; align-items: center;
+    padding: 0 48px; gap: 0;
+    transition: background .4s, border-color .4s;
+  }
+  .g-nav.solid {
+    background: rgba(8,8,8,.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .g-nav-logo {
+    font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+    font-size: 15px; font-weight: 400; font-style: italic;
+    color: rgba(240,235,225,.6); text-decoration: none;
+    letter-spacing: .01em; transition: color .3s;
+    margin-right: auto; white-space: nowrap;
+  }
+  .g-nav-logo:hover { color: rgba(240,235,225,.95); }
+  .g-nav-logo span { font-style: normal; opacity: .55; }
+  .g-nav-links { display: flex; align-items: center; gap: 2px; }
+  .g-nav-link {
+    font-family: var(--font-sans, 'DM Sans', sans-serif);
+    font-size: 10px; letter-spacing: .13em; text-transform: uppercase;
+    color: rgba(240,235,225,.4); text-decoration: none;
+    padding: 6px 13px; border-radius: 2px;
+    transition: color .25s, background .25s; white-space: nowrap;
+  }
+  .g-nav-link:hover { color: rgba(240,235,225,.9); background: rgba(255,255,255,.05); }
+  .g-nav-link.current { color: var(--accent, #C8A96E); }
+  .g-nav-sep { width: 1px; height: 13px; background: rgba(255,255,255,.1); margin: 0 6px; }
+  .g-nav-cta {
+    font-family: var(--font-sans, 'DM Sans', sans-serif);
+    font-size: 10px; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--accent, #C8A96E); text-decoration: none;
+    padding: 6px 14px; border-radius: 2px; margin-left: 10px;
+    border: 1px solid rgba(200,169,110,.3);
+    transition: color .25s, background .25s, border-color .25s;
+  }
+  .g-nav-cta:hover { background: rgba(200,169,110,.1); border-color: rgba(200,169,110,.6); color: #fff; }
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+
+  /* ─── EYEBROW ─── */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .eyebrow::before {
+    content: '';
+    display: block;
+    width: 24px; height: 1px;
+    background: var(--accent);
+    opacity: 0.6;
+  }
+
+  /* ─── SECTION BASE ─── */
+  section { position: relative; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 48px; }
+  .section-pad { padding: 140px 0; }
+  .section-pad-lg { padding: 180px 0; }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+    margin: 0;
+  }
+
+  /* ══════════════════════════════════════
+     ZONE 01 · HERO
+  ══════════════════════════════════════ */
+  #hero {
+    height: 100vh;
+    min-height: 700px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: var(--void);
+    z-index: 0;
+  }
+  /* Placeholder video visual */
+  .hero-video-placeholder {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #0e0e0e 0%, #1a1208 40%, #0e0e0e 100%);
+    z-index: 0;
+  }
+  .hero-video-placeholder::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 40%, rgba(200,169,110,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 70%, rgba(192,57,43,0.05) 0%, transparent 60%);
+  }
+  /* Grain overlay */
+  .hero-video-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+  /* Fallback shown only when video fails / missing */
+  .hero-fallback {
+    display: none;
+  }
+  .hero-video-wrap.no-video .hero-fallback,
+  .hero-video-wrap:not(:has(video[src])) .hero-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* dark overlay on video so text stays readable */
+  .hero-video-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(8,8,8,0.35);
+    z-index: 1;
+    pointer-events: none;
+  }
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    pointer-events: none;
+  }
+  /* Video placeholder label */
+  .hero-placeholder-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 2;
+    opacity: 0.18;
+  }
+  .hero-placeholder-label p {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-top: 8px;
+  }
+  /* Gradient overlay */
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(8,8,8,0.15) 0%,
+      rgba(8,8,8,0.0) 30%,
+      rgba(8,8,8,0.0) 50%,
+      rgba(8,8,8,0.85) 90%,
+      rgba(8,8,8,1) 100%
+    );
+    z-index: 3;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 4;
+    width: 100%;
+    padding: 0 48px 80px;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+  .hero-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .hero-meta-item .meta-label {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--white-ghost);
+    font-weight: 400;
+  }
+  .hero-meta-item .meta-value {
+    font-size: 14px;
+    color: var(--white-dim);
+    font-weight: 300;
+  }
+  .hero-title {
+    font-family: var(--font-serif);
+    font-size: clamp(88px, 13vw, 180px);
+    font-weight: 300;
+    line-height: 0.92;
+    color: var(--white);
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-subtitle {
+    font-family: var(--font-serif);
+    font-size: clamp(18px, 2.2vw, 26px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--white-dim);
+    max-width: 600px;
+    line-height: 1.5;
+  }
+  /* Scroll indicator */
+  .scroll-hint {
+    position: absolute;
+    bottom: 32px;
+    right: 48px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--white-ghost);
+  }
+  .scroll-hint-line {
+    width: 1px;
+    height: 40px;
+    background: var(--white-ghost);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(0.6); }
+  }
+
+  /* ══════════════════════════════════════
+     ZONE 02 · CONTEXT
+  ══════════════════════════════════════ */
+  #context { background: var(--void); }
+  .context-intro {
+    font-family: var(--font-serif);
+    font-size: clamp(22px, 3vw, 36px);
+    font-weight: 300;
+    line-height: 1.4;
+    color: var(--white);
+    max-width: 780px;
+    margin-bottom: 80px;
+  }
+  .context-intro em { font-style: italic; color: var(--accent); }
+
+  /* Channel split */
+  .channel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-bottom: 80px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .channel-card {
+    background: var(--surface);
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.4s;
+  }
+  .channel-card:hover { background: var(--card); }
+  .channel-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .channel-card.electronics::before { background: var(--accent); }
+  .channel-card.ev::before { background: #4CAF50; }
+
+  .channel-visual {
+    width: 100%;
+    height: 180px;
+    background: var(--card);
+    border-radius: 2px;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .channel-visual-inner {
+    opacity: 0.15;
+    font-size: 80px;
+    user-select: none;
+  }
+  .channel-visual-label {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+  }
+  .channel-title {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .channel-card.ev .channel-title { color: #4CAF50; }
+  .channel-brands {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 16px;
+    line-height: 1.3;
+  }
+  .channel-desc {
+    font-size: 15px;
+    color: var(--white-dim);
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+  .channel-channels {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .channel-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--white-ghost);
+    font-weight: 400;
+  }
+  .channel-tag::before {
+    content: '';
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--border-mid);
+    flex-shrink: 0;
+  }
+  .channel-tag.live::before { background: var(--accent); }
+  .channel-tag.live { color: var(--white-dim); }
+
+  /* Persona chain */
+  .persona-section-title {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--white-dim);
+    margin-bottom: 48px;
+    font-style: italic;
+  }
+  .persona-chain {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: 760px;
+    margin-bottom: 80px;
+  }
+  .persona-row {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.3s;
+  }
+  .persona-row:last-child { border-bottom: none; }
+  .persona-row:hover { background: rgba(255,255,255,0.02); }
+  .persona-tier {
+    padding: 24px 0 24px 0;
+    border-right: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    padding-right: 32px;
+  }
+  .persona-tier-label {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--white-ghost);
+    padding-top: 3px;
+  }
+  .persona-detail {
+    padding: 24px 0 24px 40px;
+  }
+  .persona-name {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+  .persona-desc {
+    font-size: 14px;
+    color: var(--white-dim);
+    line-height: 1.65;
+  }
+  .persona-indicator {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--border-mid);
+    margin-top: 8px;
+    flex-shrink: 0;
+  }
+  .persona-row.top .persona-indicator { background: var(--accent); }
+  .persona-row.primary .persona-indicator { background: var(--accent); opacity: 0.7; }
+
+  /* Stat strip */
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .stat-cell {
+    background: var(--surface);
+    padding: 36px 32px;
+    transition: background 0.3s;
+  }
+  .stat-cell:hover { background: var(--card); }
+  .stat-number {
+    font-family: var(--font-serif);
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+  .stat-label {
+    font-size: 13px;
+    color: var(--white-ghost);
+    line-height: 1.5;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ══════════════════════════════════════
+     ZONE 03 · BRIEF
+  ══════════════════════════════════════ */
+  #brief { background: var(--black); }
+  .brief-quote-wrap {
+    padding: 80px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 80px;
+  }
+  .brief-quote {
+    font-family: var(--font-serif);
+    font-size: clamp(32px, 5vw, 68px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--white);
+    line-height: 1.15;
+    max-width: 900px;
+    letter-spacing: -0.01em;
+  }
+  .brief-quote-attr {
+    margin-top: 28px;
+    font-size: 14px;
+    color: var(--white-ghost);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .brief-contrast {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .brief-col {
+    background: var(--surface);
+    padding: 48px 40px;
+  }
+  .brief-col-title {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--white-ghost);
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brief-col.right .brief-col-title { color: var(--accent); }
+  .brief-item {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 20px;
+    align-items: flex-start;
+  }
+  .brief-item-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--border-mid);
+    margin-top: 8px;
+    flex-shrink: 0;
+  }
+  .brief-col.right .brief-item-dot { background: var(--accent); opacity: 0.6; }
+  .brief-item-text {
+    font-size: 16px;
+    color: var(--white-dim);
+    line-height: 1.65;
+  }
+
+  /* ══════════════════════════════════════
+     ZONE 04 · RESEARCH
+  ══════════════════════════════════════ */
+  #research { background: var(--void); }
+  .research-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 80px;
+  }
+  .research-intro {
+    font-family: var(--font-serif);
+    font-size: clamp(18px, 2.5vw, 28px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--white-dim);
+    max-width: 680px;
+    margin-bottom: 56px;
+    line-height: 1.5;
+  }
+  /* Timeline */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .timeline-row {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .timeline-row::after {
+    content: '';
+    position: absolute;
+    left: 160px;
+    top: 0; bottom: 0;
+    width: 0;
+    background: rgba(200,169,110,0.04);
+    transition: width 0.6s var(--ease-out);
+  }
+  .timeline-row:hover::after { width: 100%; }
+  .timeline-week {
+    padding: 36px 32px 36px 0;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .timeline-week-num {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 400;
+  }
+  .timeline-week-label {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 400;
+    color: var(--white);
+  }
+  .timeline-content {
+    padding: 36px 0 36px 48px;
+    position: relative;
+    z-index: 1;
+  }
+  .timeline-content-head {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--white);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .timeline-content-body {
+    font-size: 15px;
+    color: var(--white-dim);
+    line-height: 1.7;
+    max-width: 600px;
+  }
+
+  /* ══════════════════════════════════════
+     ZONE 05 · PROBLEM THEMES
+  ══════════════════════════════════════ */
+  #problems { background: var(--black); }
+  .problems-intro {
+    font-family: var(--font-serif);
+    font-size: clamp(18px, 2.5vw, 28px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--white-dim);
+    max-width: 680px;
+    margin-bottom: 64px;
+    line-height: 1.5;
+  }
+  .problem-cards { display: flex; flex-direction: column; gap: 2px; }
+  .problem-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 48px 48px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.4s, border-color 0.4s;
+    cursor: none;
+  }
+  .problem-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--border-mid);
+    transition: background 0.4s, width 0.4s;
+  }
+  .problem-card:hover { background: var(--card); border-color: var(--border-mid); }
+  .problem-card:hover::before { background: var(--accent); width: 4px; }
+  .problem-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    gap: 20px;
+  }
+  .problem-num {
+    font-family: var(--font-serif);
+    font-size: 48px;
+    font-weight: 300;
+    color: var(--border-mid);
+    line-height: 1;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  .problem-severity {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #C0392B;
+    border: 1px solid rgba(192,57,43,0.3);
+    padding: 4px 10px;
+    border-radius: 100px;
+    white-space: nowrap;
+    align-self: flex-start;
+    margin-top: 8px;
+  }
+  .problem-title {
+    font-family: var(--font-serif);
+    font-size: clamp(20px, 2.5vw, 28px);
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 10px;
+    flex: 1;
+  }
+  .problem-scope {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .problem-body {
+    font-size: 16px;
+    color: var(--white-dim);
+    line-height: 1.75;
+    max-width: 700px;
+  }
+  .problem-synthesis-quote {
+    margin-top: 64px;
+    padding: 48px;
+    border-left: 2px solid var(--accent);
+    background: rgba(200,169,110,0.04);
+  }
+  .problem-synthesis-quote p {
+    font-family: var(--font-serif);
+    font-size: clamp(18px, 2vw, 24px);
+    font-style: italic;
+    color: var(--white);
+    line-height: 1.55;
+    margin-bottom: 16px;
+  }
+  .problem-synthesis-quote cite {
+    font-size: 13px;
+    color: var(--white-ghost);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-style: normal;
+  }
+
+  /* ══════════════════════════════════════
+     ZONE 06 · OUTCOMES & PRINCIPLES
+  ══════════════════════════════════════ */
+  #outcomes { background: var(--void); }
+  .outcomes-intro {
+    font-family: var(--font-serif);
+    font-size: clamp(18px, 2.5vw, 28px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--white-dim);
+    max-width: 680px;
+    margin-bottom: 64px;
+    line-height: 1.5;
+  }
+  .outcome-rows { display: flex; flex-direction: column; gap: 0; margin-bottom: 100px; }
+  .outcome-row {
+    display: grid;
+    grid-template-columns: 56px 1fr 160px;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    transition: background 0.3s;
+    padding: 32px 0;
+  }
+  .outcome-row:hover { background: rgba(255,255,255,0.015); }
+  .outcome-id {
+    font-size: 13px;
+    color: var(--white-ghost);
+    letter-spacing: 0.08em;
+    font-weight: 400;
+    align-self: flex-start;
+    padding-top: 3px;
+  }
+  .outcome-body { padding: 0 40px 0 0; }
+  .outcome-name {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+  .outcome-desc {
+    font-size: 14px;
+    color: var(--white-dim);
+    line-height: 1.65;
+    max-width: 560px;
+  }
+  .outcome-target {
+    font-family: var(--font-serif);
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1;
+    text-align: right;
+    letter-spacing: -0.02em;
+  }
+  /* Principles */
+  .principles-title {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--white-dim);
+    margin-bottom: 48px;
+  }
+  .principles-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .principle-card {
+    background: var(--surface);
+    padding: 48px 40px;
+    transition: background 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .principle-card:hover { background: var(--card); }
+  .principle-card::after {
+    content: attr(data-num);
+    position: absolute;
+    bottom: -10px;
+    right: 24px;
+    font-family: var(--font-serif);
+    font-size: 100px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.03);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .principle-tag {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .principle-name {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 14px;
+    line-height: 1.3;
+  }
+  .principle-desc {
+    font-size: 15px;
+    color: var(--white-dim);
+    line-height: 1.7;
+  }
+
+  /* ══════════════════════════════════════
+     ZONE 07 · SCOPE EVOLUTION
+  ══════════════════════════════════════ */
+  #scope { background: var(--black); }
+  .scope-rail {
+    display: flex;
+    gap: 0;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 56px;
+  }
+  .scope-col {
+    flex: 1;
+    background: var(--surface);
+    padding: 36px 28px 40px;
+    border-right: 1px solid var(--border);
+    transition: background 0.4s, flex 0.5s var(--ease-out);
+    position: relative;
+    cursor: none;
+    overflow: hidden;
+  }
+  .scope-col:last-child { border-right: none; }
+  .scope-col:hover { background: var(--card); flex: 1.4; }
+  .scope-col::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .scope-col:hover::before { opacity: 1; }
+  .scope-col.c0::before { background: var(--border-mid); }
+  .scope-col.c1::before { background: var(--accent); }
+  .scope-col.c2::before { background: #E8A038; }
+  .scope-col.c3::before { background: #4CAF50; }
+  .scope-col.c4::before { background: #3B8BD4; }
+  .scope-col-label {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--white-ghost);
+    margin-bottom: 16px;
+  }
+  .scope-col-name {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  .scope-col-items {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .scope-col-item {
+    font-size: 13px;
+    color: var(--white-ghost);
+    line-height: 1.5;
+  }
+
+  /* ══════════════════════════════════════
+     ZONE 08 · PROTOTYPE & TESTING
+  ══════════════════════════════════════ */
+  #testing { background: var(--void); }
+  /* Screen grid */
+  .screen-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 56px 0;
+  }
+  .screen-placeholder {
+    aspect-ratio: 9/16;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.4s var(--ease-out), border-color 0.3s;
+    cursor: none;
+  }
+  .screen-placeholder:hover {
+    transform: translateY(-8px);
+    border-color: var(--border-mid);
+  }
+  .screen-placeholder::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(200,169,110,0.03) 0%, transparent 60%);
+  }
+  .screen-label-inner {
+    text-align: center;
+    padding: 20px;
+    z-index: 1;
+  }
+  .screen-icon {
+    width: 40px; height: 40px;
+    border: 1px solid var(--border-mid);
+    border-radius: 10px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+  .screen-name {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+    margin-bottom: 4px;
+  }
+  .screen-desc {
+    font-size: 13px;
+    color: var(--white-ghost);
+    line-height: 1.5;
+  }
+  /* Testing stats */
+  .testing-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 56px;
+  }
+  /* Fail / Fix table */
+  .failfix {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 56px;
+  }
+  .failfix-col { background: var(--surface); padding: 40px; }
+  .failfix-col-title {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--white-ghost);
+    margin-bottom: 28px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .failfix-col.fix .failfix-col-title { color: var(--accent); }
+  .failfix-item {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    align-items: flex-start;
+  }
+  .failfix-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    margin-top: 7px;
+    flex-shrink: 0;
+    background: var(--border-mid);
+  }
+  .failfix-col.fix .failfix-dot { background: var(--accent); opacity: 0.7; }
+  .failfix-text { font-size: 15px; color: var(--white-dim); line-height: 1.6; }
+  /* User quote */
+  .user-quote {
+    padding: 48px;
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--accent);
+    background: rgba(200,169,110,0.03);
+  }
+  .user-quote p {
+    font-family: var(--font-serif);
+    font-size: clamp(18px, 2vw, 24px);
+    font-style: italic;
+    color: var(--white);
+    line-height: 1.55;
+    margin-bottom: 16px;
+  }
+  .user-quote cite {
+    font-size: 13px;
+    color: var(--white-ghost);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-style: normal;
+  }
+
+  /* ══════════════════════════════════════
+     ZONE 09 · KEY SCREENS
+  ══════════════════════════════════════ */
+  #screens { background: var(--black); }
+  .screens-section { margin-bottom: 80px; }
+  .screens-section-title {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .screens-section-sub {
+    font-size: 14px;
+    color: var(--white-ghost);
+    margin-bottom: 36px;
+    line-height: 1.6;
+  }
+  .screens-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .screens-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .mobile-frame {
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: var(--surface);
+    transition: transform 0.5s var(--ease-out), border-color 0.3s, box-shadow 0.5s;
+    cursor: none;
+  }
+  .mobile-frame:hover {
+    transform: translateY(-10px) scale(1.02);
+    border-color: var(--border-mid);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px var(--border-mid);
+  }
+  .mobile-frame-inner {
+    aspect-ratio: 9/19.5;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 20px;
+  }
+  .mobile-frame-inner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, rgba(200,169,110,0.05) 0%, transparent 50%);
+  }
+  .mobile-notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px; height: 24px;
+    background: var(--black);
+    border-radius: 0 0 14px 14px;
+    z-index: 2;
+  }
+  .mobile-content {
+    text-align: center;
+    z-index: 1;
+  }
+  .mobile-icon { font-size: 24px; margin-bottom: 12px; opacity: 0.5; }
+  .mobile-screen-name {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+    margin-bottom: 4px;
+  }
+  .mobile-screen-sub {
+    font-size: 12px;
+    color: var(--white-ghost);
+    line-height: 1.5;
+  }
+
+  /* ══════════════════════════════════════
+     ZONE 10 · IMPACT
+  ══════════════════════════════════════ */
+  #impact { background: var(--void); }
+  .impact-hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 2px;
+  }
+  .impact-stat {
+    background: var(--surface);
+    padding: 48px 36px;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .impact-stat:hover { background: var(--card); }
+  .impact-stat::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s var(--ease-out);
+  }
+  .impact-stat:hover::after { transform: scaleX(1); }
+  .impact-num {
+    font-family: var(--font-serif);
+    font-size: clamp(36px, 4.5vw, 64px);
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 12px;
+    letter-spacing: -0.02em;
+  }
+  .impact-num.positive { color: #4CAF50; }
+  .impact-num.negative { color: var(--accent); }
+  .impact-label { font-size: 14px; color: var(--white-ghost); line-height: 1.5; }
+
+  /* Secondary metrics table */
+  .metrics-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 80px;
+  }
+  .metrics-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0;
+    padding: 22px 36px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    transition: background 0.3s;
+  }
+  .metrics-row:last-child { border-bottom: none; }
+  .metrics-row:hover { background: var(--card); }
+  .metrics-name { font-size: 15px; color: var(--white-dim); }
+  .metrics-value {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.01em;
+  }
+
+  /* Roadmap */
+  .roadmap {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 80px;
+  }
+  .roadmap-phase {
+    background: var(--surface);
+    padding: 40px 32px;
+    transition: background 0.4s;
+  }
+  .roadmap-phase:hover { background: var(--card); }
+  .roadmap-tag {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .roadmap-phase-name {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  .roadmap-desc {
+    font-size: 14px;
+    color: var(--white-dim);
+    line-height: 1.7;
+  }
+
+  /* Closing editorial */
+  .closing-editorial {
+    padding: 80px 0;
+    border-top: 1px solid var(--border);
+  }
+  .closing-text {
+    font-family: var(--font-serif);
+    font-size: clamp(24px, 3.5vw, 48px);
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1.3;
+    max-width: 900px;
+    letter-spacing: -0.01em;
+  }
+  .closing-text em { font-style: italic; color: var(--accent); }
+
+  /* ══════════════════════════════════════
+     FOOTER / CTA
+  ══════════════════════════════════════ */
+  #footer {
+    background: var(--black);
+    border-top: 1px solid var(--border);
+  }
+  .footer-cta {
+    padding: 120px 0 80px;
+  }
+  .footer-cta-label {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--white-ghost);
+    margin-bottom: 24px;
+  }
+  .footer-cta-text {
+    font-family: var(--font-serif);
+    font-size: clamp(36px, 6vw, 88px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--white);
+    line-height: 1.05;
+    margin-bottom: 48px;
+    letter-spacing: -0.02em;
+  }
+  .footer-cta-text em { color: var(--accent); font-style: normal; }
+  .footer-credits {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 40px 0;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .footer-brand {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    color: var(--white-dim);
+    font-weight: 300;
+  }
+  .footer-meta {
+    font-size: 13px;
+    color: var(--white-ghost);
+    letter-spacing: 0.06em;
+    text-align: right;
+  }
+
+  /* ─── UTILITY ─── */
+  .serif { font-family: var(--font-serif); }
+  .accent { color: var(--accent); }
+  .text-dim { color: var(--white-dim); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: none; }
+  }
+  .hero-content > * {
+    animation: fadeUp 1.2s var(--ease-out) both;
+  }
+  .hero-meta { animation-delay: 0.2s; }
+  .hero-title { animation-delay: 0.4s; }
+  .hero-subtitle { animation-delay: 0.6s; }
+
+  /* Number counter animation */
+  .count-up { transition: opacity 0.3s; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .container { padding: 0 24px; }
+    .hero-content { padding: 0 24px 60px; }
+    .channel-grid, .brief-contrast, .principles-grid, .failfix, .impact-hero-stats { grid-template-columns: 1fr; }
+    .stat-strip, .research-stats, .testing-stats { grid-template-columns: repeat(2, 1fr); }
+    .screens-grid-3 { grid-template-columns: repeat(2, 1fr); }
+    .scope-rail { flex-direction: column; }
+    .outcome-row { grid-template-columns: 40px 1fr; }
+    .outcome-target { display: none; }
+    .roadmap { grid-template-columns: 1fr; }
+    .footer-credits { flex-direction: column; align-items: flex-start; }
+    .footer-meta { text-align: left; }
+    .metrics-row { padding: 18px 20px; }
+    .section-pad { padding: 90px 0; }
+    .timeline-row { grid-template-columns: 120px 1fr; }
+    .timeline-content { padding-left: 24px; }
+    .persona-chain { max-width: 100%; }
+    .persona-row { grid-template-columns: 140px 1fr; }
+    .persona-detail { padding-left: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+
+<div id="pt-overlay"></div>
+<nav class="g-nav" id="g-nav">
+  <a href="index.html" class="g-nav-logo" data-pt>Kishore <span>Kumar Kannan</span></a>
+  <div class="g-nav-links">
+    <a href="index.html"            class="g-nav-link" data-pt>Home</a>
+    <div class="g-nav-sep"></div>
+    <a href="pulse.html"            class="g-nav-link current" data-pt>Pulse</a>
+    <a href="ackodrive.html"        class="g-nav-link" data-pt>AckoDrive</a>
+    <a href="ackodrive-slides.html" class="g-nav-link" data-pt>Slides</a>
+    <div class="g-nav-sep"></div>
+    <a href="media/Kishore_Kumar_Kannan_Resume.pdf" download class="g-nav-cta">↓ Resume</a>
+  </div>
+</nav>
+
+
+<!-- ══════════════════════════════════
+     ZONE 01 · HERO
+══════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <!-- Hero video: place hero-video.mp4 inside /media/ folder -->
+  <div class="hero-video-wrap" id="heroWrap">
+    <video id="heroVideo" muted loop playsinline
+      style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;display:block;">
+      <source src="media/hero-video.mp4" type="video/mp4">
+    </video>
+    <!-- Shown only if video fails -->
+    <div class="hero-video-placeholder hero-fallback" id="heroFallback" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;">
+      <div class="hero-placeholder-label" style="opacity:0.25;text-align:center;">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="15" stroke="rgba(242,237,228,0.8)" stroke-width="1"/>
+          <path d="M13 11l8 5-8 5V11z" fill="rgba(242,237,228,0.8)"/>
+        </svg>
+        <p style="color:#F2EDE4;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;margin-top:8px;">Add hero-video.mp4 to /media/</p>
+      </div>
+    </div>
+  </div>
+  <div class="hero-grain"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <span class="meta-label">Product</span>
+        <span class="meta-value">Pulse (was mPOS)</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="meta-label">Live With</span>
+        <span class="meta-value">Oppo · Xiaomi</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="meta-label">Timeline</span>
+        <span class="meta-value">Discovery → 3 mo. launch</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="meta-label">Personas</span>
+        <span class="meta-value">4 across 3 channels</span>
+      </div>
+    </div>
+    <h1 class="hero-title">Pulse<br><em>by Acko</em></h1>
+    <p class="hero-subtitle">From counter tool to channel pulse</p>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-hint-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     ZONE 02 · CONTEXT
+══════════════════════════════════ -->
+<section id="context">
+  <div class="container section-pad">
+
+    <div class="eyebrow reveal">Context</div>
+    <p class="context-intro reveal reveal-delay-1">
+      How a vague brief to <em>"improve the issuance flow"</em> became a platform that drives conversion, builds confidence, and runs an entire distribution network — across Electronics and EV, OEM to GT.
+    </p>
+
+    <!-- Channel split -->
+    <div class="channel-grid reveal reveal-delay-2">
+      <div class="channel-card electronics">
+        <div class="channel-visual">
+          <img src="media/electronics-channel.jpg" alt="Electronics & White Goods"
+            style="width:100%;height:100%;object-fit:cover;border-radius:2px;"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="channel-visual-inner" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:80px;">📱</div>
+          <span class="channel-visual-label">Electronics & White Goods</span>
+        </div>
+        <div class="channel-title">Electronics & White Goods</div>
+        <div class="channel-brands">Xiaomi · Oppo · Samsung</div>
+        <p class="channel-desc">ALD & EW plans on smartphones, laptops, white goods. Sold at point of purchase.</p>
+        <div class="channel-channels">
+          <span class="channel-tag live">OEM — Xiaomi, Oppo showrooms · Live</span>
+          <span class="channel-tag">LFR — Croma, Reliance Digital · Pilot</span>
+          <span class="channel-tag">GT — Independent stores · Future</span>
+        </div>
+      </div>
+      <div class="channel-card ev">
+        <div class="channel-visual">
+          <img src="media/ev-channel.jpg" alt="EV Warranty"
+            style="width:100%;height:100%;object-fit:cover;border-radius:2px;"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="channel-visual-inner" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:80px;">🛵</div>
+          <span class="channel-visual-label">EV Warranty</span>
+        </div>
+        <div class="channel-title">EV Warranty</div>
+        <div class="channel-brands">Hero Vida · Ather</div>
+        <p class="channel-desc">EV warranty sold at showroom during purchase. High attach rate potential. 4W EV coming in Phase 3.</p>
+        <div class="channel-channels">
+          <span class="channel-tag live">OEM showroom — Brand-owned or ASC · Live</span>
+          <span class="channel-tag">ASC service — During service, post-sale</span>
+          <span class="channel-tag">4W dealers — Phase 3</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Persona chain -->
+    <p class="persona-section-title reveal">Four personas. One vertical chain.</p>
+    <div class="persona-chain reveal reveal-delay-1">
+      <div class="persona-row top">
+        <div class="persona-tier">
+          <div class="persona-indicator" style="margin-right:12px;"></div>
+          <span class="persona-tier-label">Brand Admin</span>
+        </div>
+        <div class="persona-detail">
+          <div class="persona-name">OEM — Xiaomi, Oppo, Hero Vida</div>
+          <p class="persona-desc">National / State / Regional. Manages brand channel, scheme creation, analytics, broadcast to field force. Self-serve is the core need.</p>
+        </div>
+      </div>
+      <div class="persona-row">
+        <div class="persona-tier">
+          <div class="persona-indicator" style="margin-right:12px;"></div>
+          <span class="persona-tier-label">Distributor / ASP</span>
+        </div>
+        <div class="persona-detail">
+          <div class="persona-name">30–50 dealers · District level</div>
+          <p class="persona-desc">Network monitoring, scheme nudges, dealer onboarding, own earnings from override commission.</p>
+        </div>
+      </div>
+      <div class="persona-row">
+        <div class="persona-tier">
+          <div class="persona-indicator" style="margin-right:12px;"></div>
+          <span class="persona-tier-label">Dealer / Store Owner</span>
+        </div>
+        <div class="persona-detail">
+          <div class="persona-name">Store / ASC · 1–10 staff</div>
+          <p class="persona-desc">Staff management, org wallet, store performance, GST invoicing, scheme targets.</p>
+        </div>
+      </div>
+      <div class="persona-row primary">
+        <div class="persona-tier">
+          <div class="persona-indicator" style="margin-right:12px;background:var(--accent);"></div>
+          <span class="persona-tier-label">Sales Promoter</span>
+        </div>
+        <div class="persona-detail">
+          <div class="persona-name">Brand payroll · At the counter daily</div>
+          <p class="persona-desc">Issues policies, earns commission, files claims, tracks scheme progress. <strong style="font-weight:400;color:var(--accent);">Primary revenue driver.</strong></p>
+        </div>
+      </div>
+      <div class="persona-row">
+        <div class="persona-tier">
+          <div class="persona-indicator" style="margin-right:12px;background:rgba(255,255,255,0.06);"></div>
+          <span class="persona-tier-label">End Customer</span>
+        </div>
+        <div class="persona-detail">
+          <div class="persona-name">Device buyer</div>
+          <p class="persona-desc">The person the entire chain serves. Conversion and trust are the ultimate outcomes.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat strip -->
+    <div class="stat-strip reveal reveal-delay-2">
+      <div class="stat-cell">
+        <div class="stat-number" data-target="143">₹143 Cr</div>
+        <div class="stat-label">Electronics GWP FY26</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">100k+</div>
+        <div class="stat-label">Seller touchpoints</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">30%</div>
+        <div class="stat-label">Hero Vida attach rate</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">₹550 Cr</div>
+        <div class="stat-label">FY27 GWP target</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     ZONE 03 · THE BRIEF
+══════════════════════════════════ -->
+<section id="brief">
+  <div class="container section-pad">
+
+    <div class="eyebrow reveal">The Brief</div>
+
+    <div class="brief-quote-wrap reveal reveal-delay-1">
+      <blockquote class="brief-quote">
+        "Refine the issuance flow at the counter."
+      </blockquote>
+      <p class="brief-quote-attr">— The entire brief. No persona clarity. No success metric.</p>
+    </div>
+
+    <p class="context-intro reveal" style="margin-bottom:48px;">
+      The brevity of the brief was itself the first research finding.
+    </p>
+
+    <div class="brief-contrast reveal reveal-delay-1">
+      <div class="brief-col">
+        <div class="brief-col-title">What we were asked to fix</div>
+        <div class="brief-item">
+          <div class="brief-item-dot"></div>
+          <span class="brief-item-text">Speed up policy issuance at point of sale</span>
+        </div>
+        <div class="brief-item">
+          <div class="brief-item-dot"></div>
+          <span class="brief-item-text">Reduce errors in IMEI entry</span>
+        </div>
+        <div class="brief-item">
+          <div class="brief-item-dot"></div>
+          <span class="brief-item-text">Improve existing mPOS app UX</span>
+        </div>
+      </div>
+      <div class="brief-col right">
+        <div class="brief-col-title">What research showed it needed to be</div>
+        <div class="brief-item">
+          <div class="brief-item-dot"></div>
+          <span class="brief-item-text">A conversion driver for hesitant customers</span>
+        </div>
+        <div class="brief-item">
+          <div class="brief-item-dot"></div>
+          <span class="brief-item-text">A confidence engine for promoters</span>
+        </div>
+        <div class="brief-item">
+          <div class="brief-item-dot"></div>
+          <span class="brief-item-text">A self-serve ops platform for dealers</span>
+        </div>
+        <div class="brief-item">
+          <div class="brief-item-dot"></div>
+          <span class="brief-item-text">A channel intelligence layer for OEMs</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     ZONE 04 · RESEARCH
+══════════════════════════════════ -->
+<section id="research">
+  <div class="container section-pad">
+
+    <div class="eyebrow reveal">Research</div>
+    <p class="research-intro reveal reveal-delay-1">
+      4 weeks of primary and secondary research before any wireframe. We went to the counter before we opened Figma.
+    </p>
+
+    <div class="research-stats reveal reveal-delay-2">
+      <div class="stat-cell">
+        <div class="stat-number">23</div>
+        <div class="stat-label">Field interviews across all 4 personas</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">6</div>
+        <div class="stat-label">Showroom visits — Bengaluru, Mumbai, Delhi, Hyderabad</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">40+</div>
+        <div class="stat-label">Live counter interactions observed at peak hours</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">140+</div>
+        <div class="stat-label">Observations clustered in synthesis week</div>
+      </div>
+    </div>
+
+    <div class="timeline reveal reveal-delay-1">
+      <div class="timeline-row">
+        <div class="timeline-week">
+          <span class="timeline-week-num">Week 1</span>
+          <span class="timeline-week-label">Secondary Research</span>
+        </div>
+        <div class="timeline-content">
+          <div class="timeline-content-head">Data, analytics, competitor audit</div>
+          <p class="timeline-content-body">FY26 performance baseline. Existing 11-step claim flow audit. Mapped 3 competitor tools. Identified the gap between 400 policies/day and the 2,000/day FY27 target.</p>
+        </div>
+      </div>
+      <div class="timeline-row">
+        <div class="timeline-week">
+          <span class="timeline-week-num">Week 2</span>
+          <span class="timeline-week-label">Field Visits</span>
+        </div>
+        <div class="timeline-content">
+          <div class="timeline-content-head">Sitting at the counter during peak hours</div>
+          <p class="timeline-content-body">Watched 40+ live sales interactions at Xiaomi and Oppo showrooms. Saw 3 customers walk away after a confusing policy screen. The counter experience was not a speed problem — it was a confidence problem.</p>
+        </div>
+      </div>
+      <div class="timeline-row">
+        <div class="timeline-week">
+          <span class="timeline-week-num">Week 3</span>
+          <span class="timeline-week-label">Depth Interviews</span>
+        </div>
+        <div class="timeline-content">
+          <div class="timeline-content-head">1:1s across all 4 personas, 2 verticals</div>
+          <p class="timeline-content-body">Promoters: commission visible only when WhatsApp message arrives. Dealers: shared logins, zero staff visibility. Distributors: manual Excel roll-ups. Brand admins: every scheme change = Acko PM call.</p>
+        </div>
+      </div>
+      <div class="timeline-row">
+        <div class="timeline-week">
+          <span class="timeline-week-num">Week 4</span>
+          <span class="timeline-week-label">Synthesis</span>
+        </div>
+        <div class="timeline-content">
+          <div class="timeline-content-head">Themes, pain severity grid, design principles</div>
+          <p class="timeline-content-body">140+ observations clustered into 5 themes. Rated pain by frequency × business impact. Wrote 4 design principles. Shifted the project brief from "issuance tool" to "channel platform."</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     ZONE 05 · PROBLEM THEMES
+══════════════════════════════════ -->
+<section id="problems">
+  <div class="container section-pad">
+
+    <div class="eyebrow reveal">What We Found</div>
+    <p class="problems-intro reveal reveal-delay-1">
+      Five patterns emerged across all personas, channels, and verticals. None of them were "the issuance flow is too slow."
+    </p>
+
+    <div class="problem-cards">
+
+      <div class="problem-card reveal">
+        <div class="problem-card-header">
+          <div>
+            <div class="problem-num">01</div>
+            <div class="problem-title">No confidence at the moment of truth</div>
+            <div class="problem-scope">High severity · Every persona</div>
+          </div>
+          <div class="problem-severity">High</div>
+        </div>
+        <p class="problem-body">Promoters believed in the device, not the insurance. When a customer asked "do I really need this?" the promoter had no answer. No claim stories, no risk visualisation, no product comparison. The sale died at objection.</p>
+      </div>
+
+      <div class="problem-card reveal reveal-delay-1">
+        <div class="problem-card-header">
+          <div>
+            <div class="problem-num">02</div>
+            <div class="problem-title">Commission is invisible until it's too late</div>
+            <div class="problem-scope">High severity · Promoter + Dealer + Distributor</div>
+          </div>
+          <div class="problem-severity">High</div>
+        </div>
+        <p class="problem-body">Promoters learned what they earned via a WhatsApp message, weeks after the sale. Dealers discovered scheme misses at month-end. Distributors had no network earnings view at all. Financial opacity killed motivation across the chain.</p>
+      </div>
+
+      <div class="problem-card reveal reveal-delay-2">
+        <div class="problem-card-header">
+          <div>
+            <div class="problem-num">03</div>
+            <div class="problem-title">Operations runs on calls to Acko</div>
+            <div class="problem-scope">High severity · All personas</div>
+          </div>
+          <div class="problem-severity">High</div>
+        </div>
+        <p class="problem-body">Claims, endorsements, scheme changes, reports, staff onboarding — every operational task required calling or emailing Acko. The platform was read-only. None of the people closest to the customer could self-serve anything that mattered.</p>
+      </div>
+
+      <div class="problem-card reveal reveal-delay-3">
+        <div class="problem-card-header">
+          <div>
+            <div class="problem-num">04</div>
+            <div class="problem-title">The information layer is broken for managers</div>
+            <div class="problem-scope">High severity · Dealer + Distributor + Brand Admin</div>
+          </div>
+          <div class="problem-severity">High</div>
+        </div>
+        <p class="problem-body">Dealers didn't know which staff hadn't sold in 3 days. Distributors didn't know which dealers were struggling. Brand admins could see national totals but not drill to the 3 stores causing a state-level drop. Problems were discovered too late to fix.</p>
+      </div>
+
+      <div class="problem-card reveal reveal-delay-4">
+        <div class="problem-card-header">
+          <div>
+            <div class="problem-num">05</div>
+            <div class="problem-title">The platform feels like Acko's app, not the brand's</div>
+            <div class="problem-scope">High severity · Brand Admin</div>
+          </div>
+          <div class="problem-severity">High</div>
+        </div>
+        <p class="problem-body">For Xiaomi's brand admin, the platform looked like an Acko tool with a Xiaomi logo. No brand config, no language customisation, no ability to push their own comms or scheme logic. Every interaction reinforced that Acko owned the channel — not them.</p>
+      </div>
+
+    </div>
+
+    <div class="problem-synthesis-quote reveal">
+      <p>"The counter problem was a symptom. The real illness was a broken confidence and information layer across the entire channel."</p>
+      <cite>Design team · Synthesis week</cite>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     ZONE 06 · OUTCOMES & PRINCIPLES
+══════════════════════════════════ -->
+<section id="outcomes">
+  <div class="container section-pad">
+
+    <div class="eyebrow reveal">Design Direction</div>
+    <p class="outcomes-intro reveal reveal-delay-1">
+      Before wireframing, we defined what success looked like in measurable terms. These became the north stars for every design decision.
+    </p>
+
+    <div class="outcome-rows reveal reveal-delay-2">
+      <div class="outcome-row">
+        <span class="outcome-id">O1</span>
+        <div class="outcome-body">
+          <div class="outcome-name">Increase attach rate across OEM channels</div>
+          <p class="outcome-desc">Measured by policies issued / eligible devices sold per store per month. The conversion metric. Everything else is in service of this number.</p>
+        </div>
+        <div class="outcome-target">+25%</div>
+      </div>
+      <div class="outcome-row">
+        <span class="outcome-id">O2</span>
+        <div class="outcome-body">
+          <div class="outcome-name">Reduce policy issuance time at the counter</div>
+          <p class="outcome-desc">Time from "customer says yes" to certificate on WhatsApp. Below 90 seconds = a sale that builds the next sale.</p>
+        </div>
+        <div class="outcome-target">&lt;90s</div>
+      </div>
+      <div class="outcome-row">
+        <span class="outcome-id">O3</span>
+        <div class="outcome-body">
+          <div class="outcome-name">Eliminate dependency on Acko for ops tasks</div>
+          <p class="outcome-desc">Claims, scheme management, staff onboarding, commission queries, GST invoices — if it can be self-served, it should be. Every Acko ops call is a UX failure.</p>
+        </div>
+        <div class="outcome-target">−70%</div>
+      </div>
+      <div class="outcome-row">
+        <span class="outcome-id">O4</span>
+        <div class="outcome-body">
+          <div class="outcome-name">Increase promoter motivation and platform retention</div>
+          <p class="outcome-desc">A promoter who checks their earnings daily is a promoter who sells more. Commission visibility is the retention mechanism.</p>
+        </div>
+        <div class="outcome-target">75% DAU</div>
+      </div>
+      <div class="outcome-row">
+        <span class="outcome-id">O5</span>
+        <div class="outcome-body">
+          <div class="outcome-name">Make OEM brand admin self-sufficient on the platform</div>
+          <p class="outcome-desc">Scheme creation, comms broadcast, analytics drill-down, hierarchy management — all without Acko involvement.</p>
+        </div>
+        <div class="outcome-target">60% self-serve</div>
+      </div>
+    </div>
+
+    <p class="principles-title reveal">Four principles. Every decision filtered through these.</p>
+    <div class="principles-grid reveal reveal-delay-1">
+      <div class="principle-card" data-num="P1">
+        <div class="principle-tag">Principle 01</div>
+        <div class="principle-name">Show the earn before asking for the sell</div>
+        <p class="principle-desc">A promoter must see their commission on every plan before they choose which to push. Commission visibility is not a reward — it's a tool. Applies to: plan selection screen, scheme bars, wallet toasts.</p>
+      </div>
+      <div class="principle-card" data-num="P2">
+        <div class="principle-tag">Principle 02</div>
+        <div class="principle-name">The counter is a conversation, not a form</div>
+        <p class="principle-desc">Every screen a promoter shows a customer must work as a conversation starter — not a data entry interface. Risk simulators, claim stories, plan comparisons: built to be shown, not filled.</p>
+      </div>
+      <div class="principle-card" data-num="P3">
+        <div class="principle-tag">Principle 03</div>
+        <div class="principle-name">Self-serve or it didn't happen</div>
+        <p class="principle-desc">If a user needs to call Acko to do something routine, the feature doesn't exist. Every operational task — claims, scheme management, staff onboarding, invoices — must be completable inside the app without external help.</p>
+      </div>
+      <div class="principle-card" data-num="P4">
+        <div class="principle-tag">Principle 04</div>
+        <div class="principle-name">Problems must surface before they become losses</div>
+        <p class="principle-desc">Zero-sale staff alerts at 10 AM, not month-end. Scheme expiry banners 3 days out. Attach rate anomaly signals before QBR. The platform must be proactive — waiting for users to discover problems is a failure of the information architecture.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     ZONE 07 · SCOPE EVOLUTION
+══════════════════════════════════ -->
+<section id="scope">
+  <div class="container section-pad">
+
+    <div class="eyebrow reveal">Scope Evolution</div>
+    <p class="context-intro reveal reveal-delay-1" style="max-width:700px;margin-bottom:0;">
+      The brief was narrow. Each week of research revealed another layer the product needed to address.
+    </p>
+
+    <div class="scope-rail reveal reveal-delay-2">
+      <div class="scope-col c0">
+        <div class="scope-col-label">The Brief</div>
+        <div class="scope-col-name">Issuance Tool</div>
+        <div class="scope-col-items">
+          <span class="scope-col-item">Faster IMEI scan</span>
+          <span class="scope-col-item">Fewer steps</span>
+        </div>
+      </div>
+      <div class="scope-col c1">
+        <div class="scope-col-label">Layer 1</div>
+        <div class="scope-col-name">Conversion Driver</div>
+        <div class="scope-col-items">
+          <span class="scope-col-item">Risk stories</span>
+          <span class="scope-col-item">Plan comparisons</span>
+          <span class="scope-col-item">Objection tools</span>
+        </div>
+      </div>
+      <div class="scope-col c2">
+        <div class="scope-col-label">Layer 2</div>
+        <div class="scope-col-name">Confidence Engine</div>
+        <div class="scope-col-items">
+          <span class="scope-col-item">Live commission</span>
+          <span class="scope-col-item">Scheme gaps</span>
+          <span class="scope-col-item">Earnings visibility</span>
+        </div>
+      </div>
+      <div class="scope-col c3">
+        <div class="scope-col-label">Layer 3</div>
+        <div class="scope-col-name">Ops Platform</div>
+        <div class="scope-col-items">
+          <span class="scope-col-item">Self-serve claims</span>
+          <span class="scope-col-item">Staff management</span>
+          <span class="scope-col-item">Wallet & GST</span>
+        </div>
+      </div>
+      <div class="scope-col c4">
+        <div class="scope-col-label">Layer 4</div>
+        <div class="scope-col-name">Channel Intelligence</div>
+        <div class="scope-col-items">
+          <span class="scope-col-item">Drill-down analytics</span>
+          <span class="scope-col-item">AI signals</span>
+          <span class="scope-col-item">Scheme builder</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     ZONE 08 · PROTOTYPE & TESTING
+══════════════════════════════════ -->
+<section id="testing">
+  <div class="container section-pad">
+
+    <div class="eyebrow reveal">The Work</div>
+    <p class="research-intro reveal reveal-delay-1">
+      A fully interactive React prototype with a simulator control panel. Switch personas, KYC states, and business domains without logging in or out.
+    </p>
+
+    <!-- Prototype screen grid (3 up) -->
+    <div class="screen-grid reveal reveal-delay-2">
+      <div class="screen-placeholder">
+        <img src="media/promoter-home.png" alt="Promoter Home"
+          style="width:100%;height:100%;object-fit:cover;border-radius:inherit;"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screen-label-inner" style="display:none;">
+          <div class="screen-icon">👤</div>
+          <div class="screen-name">Promoter · Home</div>
+          <div class="screen-desc">Earnings · Scheme bar · Quick links</div>
+        </div>
+      </div>
+      <div class="screen-placeholder">
+        <img src="media/promoter-sell.png" alt="Sell Policy"
+          style="width:100%;height:100%;object-fit:cover;border-radius:inherit;"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screen-label-inner" style="display:none;">
+          <div class="screen-icon">📋</div>
+          <div class="screen-name">Sell Policy</div>
+          <div class="screen-desc">IMEI scan · Plan selection</div>
+        </div>
+      </div>
+      <div class="screen-placeholder">
+        <img src="media/promoter-earnings.png" alt="Earnings Tab"
+          style="width:100%;height:100%;object-fit:cover;border-radius:inherit;"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screen-label-inner" style="display:none;">
+          <div class="screen-icon">💰</div>
+          <div class="screen-name">Earnings Tab</div>
+          <div class="screen-desc">Wallet · Commission ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Simulator panel -->
+    <div class="reveal reveal-delay-1" style="background:var(--surface);border:1px solid var(--border);border-radius:2px;padding:32px 40px;margin-bottom:56px;display:grid;grid-template-columns:repeat(3,1fr);gap:32px;">
+      <div>
+        <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;">Persona Switch</div>
+        <div style="font-size:13px;color:var(--white-dim);">Promoter · Dealer<br>Distributor · Brand Admin</div>
+      </div>
+      <div>
+        <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;">KYC State</div>
+        <div style="font-size:13px;color:var(--white-dim);">Not started · Verified<br>Under review · Rejected</div>
+      </div>
+      <div>
+        <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;">Domain / Brand</div>
+        <div style="font-size:13px;color:var(--white-dim);">Electronics · EV<br>Xiaomi · Oppo</div>
+      </div>
+    </div>
+
+    <!-- Testing stats -->
+    <div class="testing-stats reveal">
+      <div class="stat-cell">
+        <div class="stat-number">3</div>
+        <div class="stat-label">Rounds of prototype testing — concept, mid-fi, pre-launch</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">34</div>
+        <div class="stat-label">Users tested across all 4 personas and end customers</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">11→7</div>
+        <div class="stat-label">Claim flow steps reduced after testing found 4 redundant gates</div>
+      </div>
+    </div>
+
+    <!-- Fail / fix -->
+    <div class="failfix reveal reveal-delay-1">
+      <div class="failfix-col">
+        <div class="failfix-col-title">What failed in testing</div>
+        <div class="failfix-item">
+          <div class="failfix-dot"></div>
+          <span class="failfix-text">"Is display turning on?" felt like interrogation</span>
+        </div>
+        <div class="failfix-item">
+          <div class="failfix-dot"></div>
+          <span class="failfix-text">IMEI via *#06# impossible on cracked screens</span>
+        </div>
+        <div class="failfix-item">
+          <div class="failfix-dot"></div>
+          <span class="failfix-text">Claim summary step created anxiety, not confidence</span>
+        </div>
+        <div class="failfix-item">
+          <div class="failfix-dot"></div>
+          <span class="failfix-text">Scheme bar buried — promoters never found it mid-sale</span>
+        </div>
+      </div>
+      <div class="failfix-col fix">
+        <div class="failfix-col-title">What we fixed</div>
+        <div class="failfix-item">
+          <div class="failfix-dot"></div>
+          <span class="failfix-text">Damage type cards replaced yes/no condition gate</span>
+        </div>
+        <div class="failfix-item">
+          <div class="failfix-dot"></div>
+          <span class="failfix-text">IMEI pulled from policy — zero manual entry</span>
+        </div>
+        <div class="failfix-item">
+          <div class="failfix-dot"></div>
+          <span class="failfix-text">Eligibility confirmed on entry — before any data asked</span>
+        </div>
+        <div class="failfix-item">
+          <div class="failfix-dot"></div>
+          <span class="failfix-text">Scheme bar promoted to Home — always visible</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- User quote -->
+    <div class="user-quote reveal">
+      <p>"When I saw '+₹120 credited' right after the sale, I actually felt like I earned something. The old app, I had to wait a month to even know if I got it."</p>
+      <cite>Xiaomi promoter · Koramangala · Round 2 testing</cite>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     ZONE 09 · KEY SCREENS
+══════════════════════════════════ -->
+<section id="screens">
+  <div class="container section-pad">
+
+    <div class="eyebrow reveal">The Product</div>
+
+    <!-- Promoter -->
+    <div class="screens-section reveal reveal-delay-1">
+      <div class="screens-section-title">Promoter · Home + Sell flow</div>
+      <p class="screens-section-sub">Earnings visibility first. Commission on every plan. IMEI scan to certificate in under 90 seconds.</p>
+      <div class="screens-grid-3">
+        <div class="mobile-frame">
+          <div class="mobile-frame-inner">
+            <div class="mobile-notch"></div>
+            <img src="media/promoter-home.png" alt="Home dashboard"
+              style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="mobile-content" style="display:none;">
+              <div class="mobile-icon">🏠</div>
+              <div class="mobile-screen-name">Home dashboard</div>
+              <div class="mobile-screen-sub">Earnings · Scheme bar<br>Quick links</div>
+            </div>
+          </div>
+        </div>
+        <div class="mobile-frame">
+          <div class="mobile-frame-inner">
+            <div class="mobile-notch"></div>
+            <img src="media/promoter-sell.png" alt="Sell policy"
+              style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="mobile-content" style="display:none;">
+              <div class="mobile-icon">📲</div>
+              <div class="mobile-screen-name">Sell policy</div>
+              <div class="mobile-screen-sub">IMEI scan<br>Plan selection</div>
+            </div>
+          </div>
+        </div>
+        <div class="mobile-frame">
+          <div class="mobile-frame-inner">
+            <div class="mobile-notch"></div>
+            <img src="media/promoter-earnings.png" alt="Earnings tab"
+              style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="mobile-content" style="display:none;">
+              <div class="mobile-icon">💳</div>
+              <div class="mobile-screen-name">Earnings tab</div>
+              <div class="mobile-screen-sub">Wallet<br>Commission ledger</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dealer -->
+    <div class="screens-section reveal reveal-delay-1">
+      <div class="screens-section-title">Dealer · Staff + Insights</div>
+      <p class="screens-section-sub">Zero-sale alerts. Staff accountability. Peer benchmarking. Wallet and GST in one place.</p>
+      <div class="screens-grid-3">
+        <div class="mobile-frame">
+          <div class="mobile-frame-inner">
+            <div class="mobile-notch"></div>
+            <img src="media/dealer-home.png" alt="Dealer home"
+              style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="mobile-content" style="display:none;">
+              <div class="mobile-icon">🏪</div>
+              <div class="mobile-screen-name">Dealer home</div>
+              <div class="mobile-screen-sub">Staff alerts<br>Wallet · Scheme</div>
+            </div>
+          </div>
+        </div>
+        <div class="mobile-frame">
+          <div class="mobile-frame-inner">
+            <div class="mobile-notch"></div>
+            <img src="media/dealer-team.png" alt="Team tab"
+              style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="mobile-content" style="display:none;">
+              <div class="mobile-icon">👥</div>
+              <div class="mobile-screen-name">Team tab</div>
+              <div class="mobile-screen-sub">Staff performance<br>Add · Offboard</div>
+            </div>
+          </div>
+        </div>
+        <div class="mobile-frame">
+          <div class="mobile-frame-inner">
+            <div class="mobile-notch"></div>
+            <img src="media/dealer-insights.png" alt="Insights"
+              style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="mobile-content" style="display:none;">
+              <div class="mobile-icon">📊</div>
+              <div class="mobile-screen-name">Insights</div>
+              <div class="mobile-screen-sub">Attach rate<br>Peer benchmarking</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Claim flow -->
+    <div class="screens-section reveal reveal-delay-1">
+      <div class="screens-section-title">Assisted claim flow · 7 steps</div>
+      <p class="screens-section-sub">Reduced from 11. Eligibility confirmed on entry. IMEI pulled from policy. Zero manual re-entry.</p>
+      <div class="screens-grid-3">
+        <div class="mobile-frame">
+          <div class="mobile-frame-inner">
+            <div class="mobile-notch"></div>
+            <img src="media/claim-sim-gate.png" alt="SIM gate"
+              style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="mobile-content" style="display:none;">
+              <div class="mobile-icon">🔒</div>
+              <div class="mobile-screen-name">SIM gate</div>
+              <div class="mobile-screen-sub">Step 1 · Hard block</div>
+            </div>
+          </div>
+        </div>
+        <div class="mobile-frame">
+          <div class="mobile-frame-inner">
+            <div class="mobile-notch"></div>
+            <img src="media/claim-otp.png" alt="Dual OTP consent"
+              style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="mobile-content" style="display:none;">
+              <div class="mobile-icon">✅</div>
+              <div class="mobile-screen-name">Dual OTP consent</div>
+              <div class="mobile-screen-sub">Identity + Authorisation</div>
+            </div>
+          </div>
+        </div>
+        <div class="mobile-frame">
+          <div class="mobile-frame-inner">
+            <div class="mobile-notch"></div>
+            <img src="media/claim-confirmed.png" alt="Claim confirmed"
+              style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="mobile-content" style="display:none;">
+              <div class="mobile-icon">🎉</div>
+              <div class="mobile-screen-name">Claim confirmed</div>
+              <div class="mobile-screen-sub">Request ID<br>WhatsApp share</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Brand Admin -->
+    <div class="screens-section reveal reveal-delay-1">
+      <div class="screens-section-title">Brand Admin · Analytics + Scheme builder</div>
+      <p class="screens-section-sub">Drill from national to state to dealer. AI anomaly signals. Self-serve scheme creation without an Acko PM call.</p>
+      <div class="screens-grid-2">
+        <div class="mobile-frame" style="aspect-ratio:unset;">
+          <div class="mobile-frame-inner" style="aspect-ratio:16/10;border-radius:0;padding:0;">
+            <img src="media/brand-home.png" alt="Brand Admin home"
+              style="width:100%;height:100%;object-fit:cover;"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="mobile-content" style="display:none;position:absolute;">
+              <div class="mobile-icon">📈</div>
+              <div class="mobile-screen-name">Brand Admin home</div>
+              <div class="mobile-screen-sub">Attach rate hero · AI signals</div>
+            </div>
+          </div>
+        </div>
+        <div class="mobile-frame" style="aspect-ratio:unset;">
+          <div class="mobile-frame-inner" style="aspect-ratio:16/10;border-radius:0;padding:0;">
+            <img src="media/brand-analytics.png" alt="Analytics drill-down"
+              style="width:100%;height:100%;object-fit:cover;"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="mobile-content" style="display:none;position:absolute;">
+              <div class="mobile-icon">🔍</div>
+              <div class="mobile-screen-name">Analytics drill-down</div>
+              <div class="mobile-screen-sub">National → State → Dealer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     ZONE 10 · IMPACT
+══════════════════════════════════ -->
+<section id="impact">
+  <div class="container section-pad">
+
+    <div class="eyebrow reveal">Impact</div>
+    <p class="research-intro reveal reveal-delay-1">
+      Oppo + Xiaomi · Electronics first · EV and multi-brand to follow. 3 months post-launch.
+    </p>
+
+    <div class="impact-hero-stats reveal reveal-delay-2">
+      <div class="impact-stat">
+        <div class="impact-num">2.3×</div>
+        <p class="impact-label">Faster issuance vs previous flow</p>
+      </div>
+      <div class="impact-stat">
+        <div class="impact-num positive">+31%</div>
+        <p class="impact-label">Attach rate across both OEMs</p>
+      </div>
+      <div class="impact-stat">
+        <div class="impact-num negative">−74%</div>
+        <p class="impact-label">Ops calls to Acko — schemes, endorsements, reports</p>
+      </div>
+      <div class="impact-stat">
+        <div class="impact-num">91%</div>
+        <p class="impact-label">Promoter wallet withdrawal adoption within 30 days</p>
+      </div>
+    </div>
+
+    <div class="metrics-table reveal reveal-delay-1">
+      <div class="metrics-row">
+        <span class="metrics-name">Policy issuance speed</span>
+        <span class="metrics-value">90 sec avg <span style="font-size:14px;color:var(--white-ghost);font-weight:300;">(was 210 sec)</span></span>
+      </div>
+      <div class="metrics-row">
+        <span class="metrics-name">Promoter daily active usage</span>
+        <span class="metrics-value">78%</span>
+      </div>
+      <div class="metrics-row">
+        <span class="metrics-name">Dealer self-serve ops rate</span>
+        <span class="metrics-value">83%</span>
+      </div>
+      <div class="metrics-row">
+        <span class="metrics-name">Brand admin scheme self-serve</span>
+        <span class="metrics-value">67%</span>
+      </div>
+      <div class="metrics-row">
+        <span class="metrics-name">Assisted claim FNOL completion</span>
+        <span class="metrics-value">94%</span>
+      </div>
+    </div>
+
+    <!-- Roadmap -->
+    <p class="principles-title reveal">What's next.</p>
+    <div class="roadmap reveal reveal-delay-1">
+      <div class="roadmap-phase">
+        <div class="roadmap-tag">Phase 2 · Q2</div>
+        <div class="roadmap-phase-name">LFR and GT channels</div>
+        <p class="roadmap-desc">Croma, Reliance Digital, independent GT stores. New commission structures, higher staff churn. Same platform, new channel config.</p>
+      </div>
+      <div class="roadmap-phase">
+        <div class="roadmap-tag">Phase 2 · Q2</div>
+        <div class="roadmap-phase-name">EV warranty — 2W live</div>
+        <p class="roadmap-desc">Hero Vida at 30% attach target → 55%+. VIN scan replaces IMEI. EV-specific ASC routing.</p>
+      </div>
+      <div class="roadmap-phase">
+        <div class="roadmap-tag">Phase 3 · Q3</div>
+        <div class="roadmap-phase-name">4W EV + multi-product</div>
+        <p class="roadmap-desc">Architecture slot reserved. No rebuild required — slot activates when 4W backend is ready.</p>
+      </div>
+    </div>
+
+    <!-- Closing -->
+    <div class="closing-editorial reveal">
+      <p class="closing-text">The brief was to fix the issuance flow.<br><em>The real product was always the channel.</em><br>Pulse is now the information, motivation, and trust layer for Acko's entire distribution network. The counter was just the entry point.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     FOOTER
+══════════════════════════════════ -->
+<footer id="footer">
+  <div class="container">
+    <div class="footer-cta">
+      <p class="footer-cta-label">Pulse · by Acko Insurance</p>
+      <p class="footer-cta-text">Started as:<br>"refine the<br>issuance flow."<br><em>Became: the pulse<br>of the channel.</em></p>
+
+    <!-- next/prev project links -->
+    <div style="margin-top:32px;display:flex;gap:14px;flex-wrap:wrap;">
+      <a href="ackodrive.html" data-pt style="font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:#C8A96E;text-decoration:none;border:1px solid rgba(200,169,110,.28);padding:9px 20px;border-radius:2px;transition:background .3s;" onmouseenter="this.style.background='rgba(200,169,110,.08)'" onmouseleave="this.style.background=''">Next: AckoDrive →</a>
+      <a href="index.html" data-pt style="font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:rgba(240,235,225,.4);text-decoration:none;border:1px solid rgba(255,255,255,.1);padding:9px 20px;border-radius:2px;transition:background .3s;" onmouseenter="this.style.background='rgba(255,255,255,.04)'" onmouseleave="this.style.background=''">← Home</a>
+    </div>
+    </div>
+    <div class="footer-credits">
+      <div>
+        <div class="footer-brand">Pulse · Acko Insurance</div>
+        <div style="font-size:11px;color:var(--white-ghost);margin-top:6px;">Channel intelligence platform · Electronics & EV</div>
+      </div>
+      <div class="footer-meta">
+        Discovery → 3 month launch<br>
+        4 personas · 3 channels · 19 P0 journeys
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════ -->
+<script>
+  /* ─── CURSOR ─── */
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  document.querySelectorAll('a, button, .problem-card, .scope-col, .mobile-frame, .screen-placeholder, .stat-cell, .impact-stat, .timeline-row, .outcome-row, .persona-row, .nav-menu').forEach(el => {
+    el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+    el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+  });
+
+  /* ─── SCROLL REVEAL ─── */
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+
+  /* ── GLOBAL NAV: scroll + page transitions ── */
+  (function() {
+    var nav = document.getElementById('g-nav');
+    var ov  = document.getElementById('pt-overlay');
+    // Scroll glassing
+    window.addEventListener('scroll', function() {
+      nav.classList.toggle('solid', window.scrollY > 30);
+    }, { passive: true });
+    // Start solid if not at top
+    if (window.scrollY > 30) nav.classList.add('solid');
+    // Page transitions
+    document.querySelectorAll('[data-pt]').forEach(function(el) {
+      el.addEventListener('click', function(e) {
+        var href = el.getAttribute('href');
+        if (!href || href.charAt(0) === '#') return;
+        e.preventDefault();
+        ov.classList.add('leave');
+        setTimeout(function() { window.location.href = href; }, 480);
+      });
+    });
+    // Fade in on arrival
+    window.addEventListener('pageshow', function() {
+      ov.classList.remove('leave');
+    });
+  })();
+
+
+  /* ─── MOBILE FRAME STAGGER ─── */
+  document.querySelectorAll('.screens-grid-3 .mobile-frame, .screens-grid-2 .mobile-frame').forEach((el, i) => {
+    el.style.transitionDelay = (i * 0.06) + 's';
+  });
+
+  /* ─── SCOPE RAIL KEYBOARD ─── */
+  document.querySelectorAll('.scope-col').forEach((col, i) => {
+    col.setAttribute('tabindex', '0');
+    col.setAttribute('role', 'button');
+    col.setAttribute('aria-label', col.querySelector('.scope-col-name').textContent);
+  });
+
+  /* ─── SMOOTH SECTION PROGRESS ─── */
+  const sections = document.querySelectorAll('section[id]');
+  const scrollProgress = document.createElement('div');
+  scrollProgress.style.cssText = `
+    position: fixed; top: 0; left: 0; height: 2px;
+    background: linear-gradient(90deg, #C8A96E, rgba(200,169,110,0.3));
+    z-index: 200; width: 0%; transition: width 0.1s linear;
+    pointer-events: none;
+  `;
+  document.body.appendChild(scrollProgress);
+
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = (scrollTop / docHeight) * 100;
+    scrollProgress.style.width = pct + '%';
+  }, { passive: true });
+
+  /* ─── HERO VIDEO ─── */
+  const heroVideo = document.getElementById('heroVideo');
+  const heroFallback = document.getElementById('heroFallback');
+
+  function tryPlayVideo() {
+    if (!heroVideo) return;
+    heroVideo.load();
+    const playPromise = heroVideo.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        // Autoplay blocked — try muted click-to-play or just show fallback
+        heroVideo.muted = true;
+        heroVideo.play().catch(() => {
+          heroVideo.style.display = 'none';
+          heroFallback.style.display = 'flex';
+        });
+      });
+    }
+  }
+
+  heroVideo.addEventListener('error', () => {
+    heroVideo.style.display = 'none';
+    heroFallback.style.display = 'flex';
+  });
+
+  heroVideo.addEventListener('loadeddata', () => {
+    heroFallback.style.display = 'none';
+    heroVideo.style.display = 'block';
+  });
+
+  // Try immediately and also after a short delay (handles slow network)
+  tryPlayVideo();
+  setTimeout(tryPlayVideo, 500);
+
+
+  const heroContent = document.querySelector('.hero-content');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY < window.innerHeight) {
+      heroContent.style.transform = `translateY(${window.scrollY * 0.25}px)`;
+      heroContent.style.opacity = 1 - (window.scrollY / (window.innerHeight * 0.8));
+    }
+  }, { passive: true });
+</script>
+</body>
+</html>

@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kishore Kumar Kannan - Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Parisienne&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    :root {
+      --bg-root: #0a0b0f;
+      --text: #e9ecf1;
+      --text-dim: #a7b0c0;
+      --accent: #d9ff00;
+      --on-accent: #0a0b0f;
+      --nav-bg: rgba(10, 11, 15, 0.88);
+      --nav-border: rgba(255, 255, 255, 0.08);
+      --card-1: #12141a;
+      --card-2: #151821;
+      --card-3: #121c24;
+      --card-4: #14161d;
+      --card-5: #111318;
+      --card-6: #101219;
+      --shadow-soft: 0 26px 90px rgba(0, 0, 0, 0.38),
+        0 10px 34px rgba(0, 0, 0, 0.28),
+        0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-root);
+      color: var(--text);
+      font-family: "Euclid Circular A", "Avenir Next", "Segoe UI", Arial, sans-serif;
+    }
+
+    .page {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    .site-nav-desktop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 800;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--nav-border);
+    }
+
+    .top-nav {
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 54px;
+    }
+
+    .brand {
+      margin: 0;
+      text-transform: uppercase;
+      font-size: 24px;
+      line-height: 1.2;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: .02em;
+    }
+
+    .nav-wrap { display: flex; align-items: center; gap: 22px; }
+    .nav { display: flex; gap: 18px; }
+    .nav a { text-decoration: none; color: var(--text-dim); font-size: 16px; }
+    .nav a:hover { color: var(--text); }
+    .nav a.active { color: var(--accent); font-weight: 600; text-shadow: 0 0 24px rgba(217, 255, 0, 0.22); }
+
+    .resume-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .resume-btn:hover {
+      border-color: rgba(255,255,255,.22);
+      background: rgba(255,255,255,.07);
+    }
+
+    .fold {
+      position: sticky;
+      top: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: 110px;
+      padding-bottom: 48px;
+      overflow: hidden;
+      isolation: isolate;
+      border-top: 0.5px solid #d9ff00;
+      box-shadow:
+        0 1px 0 rgba(255,255,255,.06) inset,
+        var(--shadow-soft);
+    }
+    .fold-inner {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding-left: 12px;
+      padding-right: 12px;
+      max-height: calc(100vh - 110px - 48px);
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .fold-1 { background: var(--card-1); z-index: 10; }
+    .fold-2 { background: var(--card-2); z-index: 20; }
+    .fold-3 { background: var(--card-3); z-index: 30; }
+    .fold-4 { background: var(--card-4); z-index: 40; }
+    .fold-5 { background: var(--card-5); z-index: 50; }
+    .fold-6 { background: var(--card-6); z-index: 60; }
+
+    .hero {
+      background: transparent;
+      min-height: 0;
+      padding: 0;
+      margin: 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 24px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .hero-copy {
+      margin: 0;
+      font-size: 25.2px;
+      line-height: 1.66;
+      max-width: 760px;
+      color: rgba(255, 255, 255, 1);
+      font-weight: 100;
+    }
+
+    .hero .eyebrow {
+      font-family: "Parisienne", cursive;
+      font-size: clamp(56px, 7.5vw + 1.5rem, 104px);
+      font-weight: 400;
+      line-height: 1.05;
+      text-transform: lowercase;
+      letter-spacing: normal;
+    }
+
+    .case {
+      min-height: 0;
+      padding: 0 0 clamp(240px, 34vh, 380px);
+      position: relative;
+      overflow: visible;
+      margin-top: 0;
+    }
+
+    .case-1 { background: transparent; }
+    .case-2 { background: transparent; }
+
+    .case h3 {
+      margin: 0 0 56px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .case-sub {
+      margin: 0 0 10px;
+      font-size: 24px;
+      line-height: 1.2;
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+    .case-title {
+      margin: 0;
+      max-width: 640px;
+      font-size: 36px;
+      line-height: 1.27;
+      color: var(--text);
+      font-weight: 700;
+    }
+    .case-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 26px;
+      padding: 11px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--on-accent);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .01em;
+      width: fit-content;
+      position: relative;
+      z-index: 2;
+    }
+    .case-image {
+      position: absolute;
+      right: clamp(16px, 3.2vw, 36px);
+      bottom: 0;
+      width: clamp(420px, 48vw, 600px);
+      max-width: min(54%, 600px);
+      height: auto;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .proud {
+      background: transparent;
+      min-height: 0;
+      padding: 0;
+      margin: 0;
+    }
+    .proud .eyebrow { margin-bottom: 34px; }
+    .proud-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-width: 1064px;
+    }
+    .proud-list li {
+      margin: 0 0 10px;
+      font-size: 20px;
+      line-height: 1.58;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .proud-list li::before {
+      content: "›";
+      color: #7b9ef0;
+      font-size: 27px;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .experience {
+      margin-top: 0;
+      background: transparent;
+      min-height: 0;
+      padding: 0;
+    }
+    .experience .eyebrow { margin-bottom: 28px; }
+
+    .exp-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 12px;
+      color: var(--text);
+    }
+    .exp-table tbody tr td {
+      background: rgba(22, 24, 31, 0.96);
+      padding: 18px 16px;
+      font-size: 20px;
+      line-height: 1.35;
+      vertical-align: top;
+      border: none;
+      transition: background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+    .exp-table tbody tr td:first-child {
+      border-radius: 14px 0 0 14px;
+      padding-left: 22px;
+    }
+    .exp-table tbody tr td:last-child {
+      border-radius: 0 14px 14px 0;
+      padding-right: 22px;
+    }
+    .exp-table tbody tr:hover td {
+      background: rgba(32, 35, 46, 0.98);
+      box-shadow:
+        inset 0 0 0 1px rgba(217, 255, 0, 0.14),
+        0 10px 36px rgba(0, 0, 0, 0.28);
+    }
+    .exp-table tbody tr:hover .exp-date {
+      color: rgba(210, 218, 232, 0.98);
+    }
+    .exp-table tbody tr:hover .duration {
+      color: rgba(175, 184, 200, 0.98);
+    }
+    .exp-table tbody tr:hover .exp-role {
+      color: var(--text);
+    }
+    .exp-table tbody tr:hover .exp-company {
+      color: rgba(245, 247, 252, 0.98);
+    }
+    .exp-date { width: 258px; }
+    .duration {
+      display: block;
+      color: #8b93a3;
+      font-size: 18px;
+      margin-top: 2px;
+      transition: color 0.22s ease;
+    }
+    .exp-date,
+    .exp-role,
+    .exp-company {
+      transition: color 0.22s ease;
+    }
+    .exp-role {
+      width: 420px;
+      padding-right: 18px;
+    }
+    .exp-company {
+      width: 180px;
+      font-size: 16px;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .exp-company img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      border-radius: 2px;
+    }
+    .exp-company .acko-logo {
+      width: 22px;
+      height: 16px;
+    }
+
+    .contact {
+      margin-top: 0;
+      background: transparent;
+      padding: 0;
+      border-top: none;
+      scroll-margin-top: 120px;
+    }
+    .contact .eyebrow { margin-bottom: 20px; }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px 48px;
+      max-width: 900px;
+      margin-top: 8px;
+    }
+    .contact-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .contact-icon {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      color: var(--accent);
+    }
+    .contact-icon svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2;
+    }
+    .contact-block h3 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #8b93a3;
+      font-weight: 600;
+    }
+    .contact-block a,
+    .contact-block p {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.4;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .contact-block a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .contact-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 12px;
+      max-width: 900px;
+    }
+    .contact-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .contact-btn-primary:hover { filter: brightness(1.06); }
+    .contact-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .contact-btn-secondary:hover {
+      border-color: rgba(255,255,255,.22);
+      background: rgba(255,255,255,.07);
+    }
+    .contact-btn-primary svg,
+    .contact-btn-secondary svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .site-nav-mobile {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 900;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--nav-border);
+    }
+
+    .mobile-top { display: none; }
+    .mobile-menu {
+      position: absolute;
+      right: 12px;
+      top: 100%;
+      margin-top: 8px;
+      min-width: 200px;
+      padding: 12px 0;
+      background: #151821;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 10px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.45);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px);
+      transition: opacity .2s ease, transform .2s ease, visibility .2s;
+      z-index: 950;
+    }
+    .mobile-menu.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .mobile-menu a {
+      display: block;
+      padding: 10px 18px;
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .mobile-menu a:hover {
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+    }
+    .mobile-menu a.active { color: var(--accent); font-weight: 600; }
+    .mobile-menu-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.2);
+      z-index: 940;
+    }
+    .mobile-menu-backdrop.visible { display: block; }
+
+    @media (max-width: 860px) {
+      .site-nav-desktop { display: none; }
+      .site-nav-mobile { display: block; }
+
+      .fold {
+        padding-top: 62px;
+        padding-bottom: 28px;
+      }
+      .fold-inner {
+        max-height: calc(100vh - 62px - 28px);
+      }
+
+      .top-nav { display: none; }
+      .mobile-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 13px 12px;
+        position: relative;
+      }
+      .mobile-brand {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .02em;
+        text-transform: uppercase;
+        color: var(--text);
+      }
+      .mobile-right { display: flex; align-items: center; gap: 11px; }
+      .resume-btn.mobile {
+        font-size: 7px;
+        padding: 5px 8px;
+        gap: 4px;
+        border-width: .5px;
+      }
+      .hamburger {
+        width: 16px;
+        height: 10px;
+        position: relative;
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .hamburger::before, .hamburger::after, .hamburger span {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: rgba(233,236,241,.85);
+        transition: transform .2s ease, opacity .2s ease;
+      }
+      .hamburger::before { top: 0; }
+      .hamburger span { top: 4px; }
+      .hamburger::after { top: 8px; }
+      .hamburger.open::before {
+        top: 5px;
+        transform: rotate(45deg);
+      }
+      .hamburger.open span { opacity: 0; }
+      .hamburger.open::after {
+        top: 5px;
+        transform: rotate(-45deg);
+      }
+
+      .hero {
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+      }
+      .eyebrow { font-size: 18.9px; margin-bottom: 18px; }
+      .hero-copy {
+        font-size: 20px;
+        line-height: 1.2;
+        max-width: 255px;
+      }
+
+      .case {
+        margin: 0;
+        min-height: 0;
+        padding: 0 0 clamp(200px, 36vh, 300px);
+      }
+      .case h3 { font-size: 16px; margin-bottom: 24px; }
+      .case-sub { font-size: 16px; margin-bottom: 8px; }
+      .case-title {
+        max-width: 285px;
+        font-size: 24px;
+        line-height: 1.26;
+      }
+      .case-cta {
+        margin-top: 16px;
+        font-size: 12px;
+        padding: 9px 14px;
+      }
+      .case-image {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-width: none;
+      }
+      .proud {
+        margin: 0;
+        background: transparent;
+        min-height: auto;
+        padding: 0;
+      }
+      .proud .eyebrow {
+        font-size: 24px;
+        line-height: 1.2;
+        margin-bottom: 16px;
+      }
+      .proud-list li {
+        font-size: 20px;
+        line-height: 1.2;
+      }
+
+      .experience {
+        margin: 0;
+        min-height: auto;
+        padding: 0;
+        background: transparent;
+      }
+      .experience .eyebrow { font-size: 18.9px; margin-bottom: 22px; }
+
+      .experience .exp-table {
+        display: block;
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+      .experience .exp-table tbody {
+        display: block;
+      }
+      .experience .exp-table tr {
+        display: flex;
+        flex-direction: column;
+        padding: 20px 16px 20px 18px;
+        margin-bottom: 14px;
+        background: rgba(22, 24, 31, 0.96);
+        border-radius: 14px;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+        border-bottom: none;
+        transition: background 0.22s ease, box-shadow 0.22s ease;
+      }
+      .experience .exp-table tr:last-child {
+        margin-bottom: 0;
+      }
+      @media (hover: hover) {
+        .experience .exp-table tr:hover {
+          background: rgba(32, 35, 46, 0.98);
+          box-shadow:
+            inset 0 0 0 1px rgba(217, 255, 0, 0.14),
+            0 10px 32px rgba(0, 0, 0, 0.3);
+        }
+        .experience .exp-table tr:hover .exp-date {
+          color: rgba(210, 218, 232, 0.98);
+        }
+        .experience .exp-table tr:hover .exp-role {
+          color: var(--text);
+        }
+        .experience .exp-table tr:hover .exp-company {
+          color: rgba(245, 247, 252, 0.98);
+        }
+        .experience .exp-table tr:hover .duration {
+          color: rgba(175, 184, 200, 0.98);
+        }
+      }
+      .experience .exp-table tbody tr td {
+        background: transparent;
+        box-shadow: none;
+        border-radius: 0;
+        padding: 0;
+        transition: color 0.22s ease;
+      }
+      .experience .exp-table tbody tr td:first-child,
+      .experience .exp-table tbody tr td:last-child {
+        padding-left: 0;
+        padding-right: 0;
+      }
+      .experience .exp-table tbody tr:hover td {
+        background: transparent;
+        box-shadow: none;
+      }
+      .experience .exp-table td {
+        display: block;
+        width: 100%;
+        padding: 0;
+        font-size: 15px;
+      }
+      .experience .exp-table .exp-date {
+        order: 1;
+        width: 100%;
+        max-width: 100%;
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--text-dim);
+        margin-bottom: 12px;
+      }
+      .experience .exp-table .exp-role {
+        order: 2;
+        width: 100%;
+        max-width: 100%;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--text);
+        margin-bottom: 12px;
+        padding: 4px 0 4px 14px;
+        border-left: 3px solid var(--accent);
+      }
+      .experience .exp-table .exp-company {
+        order: 3;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        max-width: 100%;
+        font-size: 17px;
+        line-height: 1.35;
+        font-weight: 500;
+        color: rgba(233, 236, 241, 0.94);
+        margin-bottom: 0;
+        white-space: normal;
+      }
+      .experience .exp-table .exp-company img {
+        flex-shrink: 0;
+        width: 26px;
+        height: 26px;
+        object-fit: contain;
+        margin: 0;
+        vertical-align: middle;
+      }
+      .experience .exp-table .exp-company .acko-logo {
+        width: 30px;
+        height: 21px;
+      }
+      .experience .exp-table .duration {
+        display: block;
+        font-size: 13px;
+        margin-top: 6px;
+        margin-bottom: 0;
+        color: rgba(139, 147, 163, 0.95);
+      }
+
+      .contact {
+        margin: 0;
+        padding: 0;
+        scroll-margin-top: 76px;
+      }
+      .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+      .contact-block a,
+      .contact-block p {
+        font-size: 17px;
+      }
+      .contact-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .contact-btn-primary,
+      .contact-btn-secondary {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="site-nav-desktop">
+    <header class="top-nav">
+      <h1 class="brand">Kishore kumar kannan</h1>
+      <div class="nav-wrap">
+        <nav class="nav">
+          <a href="index.html" class="active">Home</a>
+          <a href="pulse.html">Acko pulse</a>
+          <a href="ackodrive.html">Acko Drive</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <a href="media/Kishore_Kumar_Kannan_Resume.pdf" class="resume-btn" download><span>↓</span>Resume</a>
+      </div>
+    </header>
+  </div>
+
+  <div class="site-nav-mobile">
+    <header class="mobile-top">
+      <h1 class="mobile-brand">Kishore kumar kannan</h1>
+      <div class="mobile-right">
+        <a href="media/Kishore_Kumar_Kannan_Resume.pdf" class="resume-btn mobile" download><span>↓</span>Resume</a>
+        <button type="button" class="hamburger" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-nav-menu" aria-label="Open menu"><span></span></button>
+      </div>
+      <div class="mobile-menu" id="mobile-nav-menu" role="menu" aria-hidden="true">
+        <a href="index.html" class="active" role="menuitem">Home</a>
+        <a href="pulse.html" role="menuitem">Acko pulse</a>
+        <a href="ackodrive.html" role="menuitem">Acko Drive</a>
+        <a href="#contact" role="menuitem">Contact</a>
+      </div>
+    </header>
+  </div>
+  <div class="mobile-menu-backdrop" id="mobile-menu-backdrop" aria-hidden="true"></div>
+
+  <main class="page">
+    <section class="fold fold-1">
+      <div class="fold-inner">
+        <section class="hero">
+          <p class="eyebrow">hello!</p>
+          <p class="hero-copy">
+            I am a designer, builder, problem solver, and artist.
+            grounded in doing, guided by empathy.
+            I have designed and shipped experiences for direct customers, businesses, agents etc.
+          </p>
+        </section>
+      </div>
+    </section>
+
+    <section class="fold fold-2">
+      <div class="fold-inner">
+        <section class="case case-1">
+          <h3>Case study 1</h3>
+          <p class="case-sub">Acko Pulse</p>
+          <h2 class="case-title">Scaling up a sales counter tool to a conversion enabler experience</h2>
+          <a class="case-cta" href="pulse.html">View case study</a>
+          <img class="case-image" src="media/Case%20Study%201%20image.png" alt="Case Study 1 image">
+        </section>
+      </div>
+    </section>
+
+    <section class="fold fold-3">
+      <div class="fold-inner">
+        <section class="case case-2">
+          <h3>Case study 2</h3>
+          <p class="case-sub">Acko Pulse</p>
+          <h2 class="case-title">Scaling up a sales counter tool to a conversion enabler experience</h2>
+          <a class="case-cta" href="ackodrive.html">View case study</a>
+          <img class="case-image" src="media/Case%20Study%202%20image.png" alt="Case Study 2 image">
+        </section>
+      </div>
+    </section>
+
+    <section class="fold fold-4">
+      <div class="fold-inner">
+        <section class="proud">
+          <p class="eyebrow">Things I am proud of</p>
+          <ul class="proud-list">
+            <li>Contribution to Honeywell Design language for Aerospace domain.</li>
+            <li>Helping 1million Blue collar works to find jobs through innovative job apply experiences</li>
+            <li>Designing a complete procurement ecosystem in Microsoft</li>
+            <li>Contribution to Honeywell Design language for Aerospace domain.</li>
+            <li>Helping 1million Blue collar works to find jobs through innovative job apply experiences</li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <section class="fold fold-5">
+      <div class="fold-inner">
+        <section class="experience">
+          <p class="eyebrow">Experience</p>
+          <table class="exp-table">
+            <tbody>
+              <tr>
+                <td class="exp-date">Mar 2023 - now</td>
+                <td class="exp-role">Principal product designer</td>
+                <td class="exp-company"><img class="acko-logo" src="https://www.figma.com/api/mcp/asset/c6814ba9-89a6-4af0-95c4-1bbb9dc0c011" alt="Acko logo">Acko</td>
+              </tr>
+              <tr>
+                <td class="exp-date">Jul 2021 - Jan 2023 <span class="duration">1.7 years</span></td>
+                <td class="exp-role">Senior Product design manager</td>
+                <td class="exp-company"><img src="https://www.figma.com/api/mcp/asset/e086047c-b4e6-49c8-8713-14364695158a" alt="Compass logo">Compass</td>
+              </tr>
+              <tr>
+                <td class="exp-date">Aug 2018 - Jun 2021 <span class="duration">3 years</span></td>
+                <td class="exp-role">Senior UX designer<br>UX designer</td>
+                <td class="exp-company"><img src="https://www.figma.com/api/mcp/asset/a4cb3fd3-b257-406f-bc20-b7b8e1caa9e0" alt="Indeed logo">Indeed</td>
+              </tr>
+              <tr>
+                <td class="exp-date">May 2016 - Aug 2018 <span class="duration">2.4 years</span></td>
+                <td class="exp-role">UX designer 2</td>
+                <td class="exp-company"><img src="https://www.figma.com/api/mcp/asset/456ad8c9-8bb1-426d-a68f-563e0fcf6340" alt="Microsoft logo">Microsoft</td>
+              </tr>
+              <tr>
+                <td class="exp-date">Apr 2014 - May 2016 <span class="duration">2.2 years</span></td>
+                <td class="exp-role">Lead Designer - Human factors</td>
+                <td class="exp-company"><img src="https://www.figma.com/api/mcp/asset/32478951-d3f8-4452-a48b-e34a9c43cd7d" alt="Honeywell logo">Honeywell</td>
+              </tr>
+              <tr>
+                <td class="exp-date">Nov 2008 - Apr 2014 <span class="duration">5.5 years</span></td>
+                <td class="exp-role">User experience architect<br>Senior UX designer</td>
+                <td class="exp-company"><img src="https://www.figma.com/api/mcp/asset/9e4d0285-23e8-4d77-9e2f-827814815485" alt="Infosys logo">Infosys</td>
+              </tr>
+              <tr>
+                <td class="exp-date">Apr 2001 - Nov 2008 <span class="duration">7.7 years</span></td>
+                <td class="exp-role">Senior web designer<br>Web designer</td>
+                <td class="exp-company"><img src="https://www.figma.com/api/mcp/asset/1a43546e-eb71-4fa6-b2cf-b1d16d4f1ea9" alt="Softura logo">Softura</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </section>
+
+    <section class="fold fold-6">
+      <div class="fold-inner">
+        <section class="contact" id="contact">
+          <p class="eyebrow">Contact</p>
+          <div class="contact-grid">
+            <div class="contact-item">
+              <span class="contact-icon" aria-hidden="true"><i data-lucide="linkedin"></i></span>
+              <div class="contact-block">
+                <h3>LinkedIn</h3>
+                <p><a href="https://www.linkedin.com/in/kishorezone" target="_blank" rel="noopener noreferrer">linkedin.com/in/kishorezone</a></p>
+              </div>
+            </div>
+            <div class="contact-item">
+              <span class="contact-icon" aria-hidden="true"><i data-lucide="phone"></i></span>
+              <div class="contact-block">
+                <h3>Phone</h3>
+                <p><a href="tel:+919611900770">+91 9611 900770</a></p>
+              </div>
+            </div>
+            <div class="contact-item">
+              <span class="contact-icon" aria-hidden="true"><i data-lucide="mail"></i></span>
+              <div class="contact-block">
+                <h3>Email</h3>
+                <p><a href="mailto:kishorezone@gmail.com">kishorezone@gmail.com</a></p>
+              </div>
+            </div>
+          </div>
+          <div class="contact-actions">
+            <a class="contact-btn-primary" href="mailto:kishorezone@gmail.com"><i data-lucide="send" class="lucide-inline"></i>Email me</a>
+            <a class="contact-btn-secondary" href="media/Kishore_Kumar_Kannan_Resume.pdf" download><i data-lucide="file-down" class="lucide-inline"></i>Download resume</a>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script>
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons();
+    }
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var menu = document.getElementById('mobile-nav-menu');
+      var backdrop = document.getElementById('mobile-menu-backdrop');
+      if (!btn || !menu || !backdrop) return;
+
+      function setOpen(open) {
+        menu.classList.toggle('open', open);
+        backdrop.classList.toggle('visible', open);
+        btn.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        menu.setAttribute('aria-hidden', open ? 'false' : 'true');
+      }
+
+      function toggle() {
+        setOpen(!menu.classList.contains('open'));
+      }
+
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        toggle();
+      });
+
+      backdrop.addEventListener('click', function () {
+        setOpen(false);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') setOpen(false);
+      });
+
+      menu.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          setOpen(false);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

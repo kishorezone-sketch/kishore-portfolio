@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AckoDrive · Positioning Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #070809;
+    --void: #0c0e10;
+    --surface: #121416;
+    --card: #181b1e;
+    --border: rgba(255,255,255,0.07);
+    --border-mid: rgba(255,255,255,0.13);
+    --white: #EEF2EE;
+    --white-dim: rgba(238,242,238,0.78);
+    --white-ghost: rgba(238,242,238,0.42);
+    --accent: #3EE07A;
+    --accent-dark: #1A8A45;
+    --accent-dim: rgba(62,224,122,0.12);
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'DM Sans', sans-serif;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-sans);
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ─── CURSOR ─── */
+  #cursor {
+    position: fixed; width: 10px; height: 10px;
+    border-radius: 50%; background: var(--accent);
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: width .3s var(--ease-out), height .3s var(--ease-out), background .3s;
+    mix-blend-mode: difference;
+  }
+  #cursor-ring {
+    position: fixed; width: 36px; height: 36px;
+    border-radius: 50%; border: 1px solid rgba(62,224,122,0.45);
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: width .5s var(--ease-out), height .5s var(--ease-out), opacity .3s;
+  }
+  body.hovering #cursor { width: 18px; height: 18px; background: var(--white); }
+  body.hovering #cursor-ring { width: 56px; height: 56px; opacity: .4; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100; display: flex;
+    justify-content: space-between; align-items: center;
+    padding: 0 48px;
+    height: 56px;
+  }
+  nav::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(7,8,9,.9), transparent);
+    pointer-events: none;
+  }
+  .nav-breadcrumb {
+    font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--white-dim); text-decoration: none; position: relative; z-index: 1;
+    transition: color .3s;
+  }
+  .nav-breadcrumb:hover { color: var(--white); }
+  .nav-breadcrumb span { color: var(--accent); }
+  .nav-menu {
+    position: relative; z-index: 1; display: flex; flex-direction: column;
+    gap: 5px; cursor: none; padding: 8px;
+  }
+  .nav-menu span {
+    display: block; width: 22px; height: 1px;
+    background: var(--white-dim);
+    transition: transform .3s, background .3s;
+  }
+  .nav-menu:hover span { background: var(--white); }
+  .nav-menu:hover span:first-child { transform: translateX(4px); }
+  .nav-menu:hover span:last-child { transform: translateX(-4px); }
+
+
+  /* ══ GLOBAL NAV ══ */
+  #pt-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #080808; opacity: 0; pointer-events: none;
+    transition: opacity .5s cubic-bezier(.65,0,.35,1);
+  }
+  #pt-overlay.leave { opacity: 1; pointer-events: all; }
+
+  .g-nav {
+    position: fixed; top: 0; left: 0; right: 0; height: 56px;
+    z-index: 500; display: flex; align-items: center;
+    padding: 0 48px; gap: 0;
+    transition: background .4s, border-color .4s;
+  }
+  .g-nav.solid {
+    background: rgba(8,8,8,.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .g-nav-logo {
+    font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+    font-size: 15px; font-weight: 400; font-style: italic;
+    color: rgba(240,235,225,.6); text-decoration: none;
+    letter-spacing: .01em; transition: color .3s;
+    margin-right: auto; white-space: nowrap;
+  }
+  .g-nav-logo:hover { color: rgba(240,235,225,.95); }
+  .g-nav-logo span { font-style: normal; opacity: .55; }
+  .g-nav-links { display: flex; align-items: center; gap: 2px; }
+  .g-nav-link {
+    font-family: var(--font-sans, 'DM Sans', sans-serif);
+    font-size: 10px; letter-spacing: .13em; text-transform: uppercase;
+    color: rgba(240,235,225,.4); text-decoration: none;
+    padding: 6px 13px; border-radius: 2px;
+    transition: color .25s, background .25s; white-space: nowrap;
+  }
+  .g-nav-link:hover { color: rgba(240,235,225,.9); background: rgba(255,255,255,.05); }
+  .g-nav-link.current { color: var(--accent, #C8A96E); }
+  .g-nav-sep { width: 1px; height: 13px; background: rgba(255,255,255,.1); margin: 0 6px; }
+  .g-nav-cta {
+    font-family: var(--font-sans, 'DM Sans', sans-serif);
+    font-size: 10px; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--accent, #C8A96E); text-decoration: none;
+    padding: 6px 14px; border-radius: 2px; margin-left: 10px;
+    border: 1px solid rgba(200,169,110,.3);
+    transition: color .25s, background .25s, border-color .25s;
+  }
+  .g-nav-cta:hover { background: rgba(200,169,110,.1); border-color: rgba(200,169,110,.6); color: #fff; }
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity .9s var(--ease-out), transform .9s var(--ease-out); }
+  .reveal.visible { opacity: 1; transform: none; }
+  .reveal-delay-1 { transition-delay: .1s; }
+  .reveal-delay-2 { transition-delay: .2s; }
+  .reveal-delay-3 { transition-delay: .3s; }
+  .reveal-delay-4 { transition-delay: .4s; }
+
+  /* ─── EYEBROW ─── */
+  .eyebrow {
+    font-size: 10px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .eyebrow::before { content: ''; display: block; width: 24px; height: 1px; background: var(--accent); opacity: .6; }
+
+  /* ─── LAYOUT ─── */
+  section { position: relative; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 48px; }
+  .section-pad { padding: 140px 0; }
+  .divider { width: 100%; height: 1px; background: var(--border); }
+
+  /* ─── PROGRESS BAR ─── */
+  #progress { position: fixed; top: 0; left: 0; height: 2px; background: linear-gradient(90deg, var(--accent), rgba(62,224,122,.3)); z-index: 200; width: 0%; transition: width .1s linear; pointer-events: none; }
+
+  /* ══════════ HERO ══════════ */
+  #hero { height: 100vh; min-height: 700px; position: relative; overflow: hidden; display: flex; align-items: flex-end; }
+  .hero-video-wrap { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+  .hero-video-wrap::after { content: ''; position: absolute; inset: 0; background: rgba(7,8,9,.42); z-index: 1; pointer-events: none; }
+  .hero-bg-placeholder {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #07090a 0%, #0a1408 40%, #07090a 100%);
+  }
+  .hero-bg-placeholder::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 65% 35%, rgba(62,224,122,.06) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 60% at 25% 70%, rgba(26,138,69,.04) 0%, transparent 60%);
+  }
+  .hero-grain { position: absolute; inset: 0; z-index: 1; opacity: .03; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 200px; pointer-events: none; }
+  .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(7,8,9,.15) 0%, rgba(7,8,9,0) 30%, rgba(7,8,9,0) 50%, rgba(7,8,9,.88) 90%, rgba(7,8,9,1) 100%); z-index: 3; }
+  .hero-fallback { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; }
+  .hero-placeholder-label { text-align: center; opacity: .22; }
+  .hero-placeholder-label p { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--white); margin-top: 8px; }
+  .hero-content { position: relative; z-index: 4; width: 100%; padding: 0 48px 80px; }
+  .hero-meta { display: flex; gap: 32px; margin-bottom: 36px; flex-wrap: wrap; }
+  .hero-meta-item { display: flex; flex-direction: column; gap: 4px; }
+  .hero-meta-item .meta-label { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--white-ghost); font-weight: 400; }
+  .hero-meta-item .meta-value { font-size: 14px; color: var(--white-dim); font-weight: 300; }
+  .hero-title { font-family: var(--font-serif); font-size: clamp(88px, 13vw, 180px); font-weight: 300; line-height: .92; color: var(--white); margin-bottom: 20px; letter-spacing: -.02em; }
+  .hero-title em { font-style: italic; color: var(--accent); }
+  .hero-subtitle { font-family: var(--font-serif); font-size: clamp(18px, 2.2vw, 26px); font-weight: 300; font-style: italic; color: var(--white-dim); max-width: 600px; line-height: 1.5; }
+  .scroll-hint { position: absolute; bottom: 32px; right: 48px; z-index: 4; display: flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--white-ghost); }
+  .scroll-hint-line { width: 1px; height: 40px; background: var(--white-ghost); animation: scrollPulse 2s ease-in-out infinite; }
+  @keyframes scrollPulse { 0%,100%{opacity:.3;transform:scaleY(1)} 50%{opacity:1;transform:scaleY(.6)} }
+
+  /* ── hero animation ── */
+  .hero-content > * { animation: fadeUp 1.2s var(--ease-out) both; }
+  .hero-meta { animation-delay: .2s; }
+  .hero-title { animation-delay: .4s; }
+  .hero-subtitle { animation-delay: .6s; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:none} }
+
+  /* ══════════ INTRO / ROLE ══════════ */
+  #intro { background: var(--void); }
+  .intro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; margin-top: 56px; }
+  .intro-card { background: var(--surface); padding: 48px 40px; transition: background .4s; }
+  .intro-card:hover { background: var(--card); }
+  .intro-card-label { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  .intro-card-title { font-family: var(--font-serif); font-size: 26px; font-weight: 400; color: var(--white); margin-bottom: 14px; line-height: 1.3; }
+  .intro-card-body { font-size: 15px; color: var(--white-dim); line-height: 1.7; }
+  .intro-walkthrough { margin-top: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .walk-group-label { font-family: var(--font-serif); font-size: 32px; font-weight: 300; font-style: italic; color: var(--accent); margin-bottom: 20px; }
+  .walk-item { display: flex; gap: 14px; margin-bottom: 12px; align-items: center; }
+  .walk-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--border-mid); flex-shrink: 0; }
+  .walk-item.active .walk-dot { background: var(--accent); }
+  .walk-text { font-size: 15px; color: var(--white-dim); }
+  .walk-item.active .walk-text { color: var(--white); }
+
+  /* ══════════ CONTEXT ══════════ */
+  #context { background: var(--black); }
+  .context-intro { font-family: var(--font-serif); font-size: clamp(22px, 3vw, 36px); font-weight: 300; line-height: 1.4; color: var(--white); max-width: 780px; margin-bottom: 64px; }
+  .context-intro em { font-style: italic; color: var(--accent); }
+  .brand-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 56px; }
+  .brand-card { background: var(--surface); padding: 48px 40px; transition: background .4s; position: relative; overflow: hidden; }
+  .brand-card:hover { background: var(--card); }
+  .brand-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+  .brand-card.insurance::before { background: #7B61FF; }
+  .brand-card.drive::before { background: var(--accent); }
+  .brand-visual { width: 100%; height: 200px; background: var(--card); border-radius: 2px; margin-bottom: 28px; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+  .brand-visual img { width: 100%; height: 100%; object-fit: cover; }
+  .brand-visual-fallback { font-size: 48px; opacity: .15; }
+  .brand-visual-label { position: absolute; bottom: 10px; left: 12px; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--white-dim); }
+  .brand-tag { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  .brand-card.insurance .brand-tag { color: #7B61FF; }
+  .brand-name { font-family: var(--font-serif); font-size: 26px; font-weight: 400; color: var(--white); margin-bottom: 12px; }
+  .brand-desc { font-size: 15px; color: var(--white-dim); line-height: 1.7; margin-bottom: 20px; }
+  .brand-sub { font-size: 13px; color: var(--white-ghost); letter-spacing: .04em; }
+  .stat-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; }
+  .stat-cell { background: var(--surface); padding: 36px 32px; transition: background .3s; }
+  .stat-cell:hover { background: var(--card); }
+  .stat-number { font-family: var(--font-serif); font-size: clamp(32px, 4vw, 52px); font-weight: 600; color: var(--white); line-height: 1; margin-bottom: 8px; letter-spacing: -.02em; }
+  .stat-label { font-size: 13px; color: var(--white-ghost); line-height: 1.5; text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ══════════ BRIEF ══════════ */
+  #brief { background: var(--void); }
+  .brief-quote-wrap { padding: 80px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 80px; }
+  .brief-quote { font-family: var(--font-serif); font-size: clamp(32px, 5vw, 68px); font-weight: 300; font-style: italic; color: var(--white); line-height: 1.15; max-width: 900px; letter-spacing: -.01em; }
+  .brief-quote em { color: var(--accent); font-style: normal; }
+  .brief-quote-attr { margin-top: 28px; font-size: 14px; color: var(--white-ghost); letter-spacing: .08em; text-transform: uppercase; }
+  .brief-list { display: flex; flex-direction: column; gap: 0; max-width: 860px; }
+  .brief-list-item { display: flex; gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--border); align-items: flex-start; transition: background .3s; }
+  .brief-list-item:last-child { border-bottom: none; }
+  .brief-list-item:hover { background: rgba(255,255,255,.015); }
+  .brief-list-num { font-family: var(--font-serif); font-size: 20px; font-weight: 300; color: var(--accent); opacity: .7; flex-shrink: 0; width: 32px; margin-top: 2px; }
+  .brief-list-text { font-size: 16px; color: var(--white-dim); line-height: 1.65; }
+  .journey-rail { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 2px; overflow: hidden; background: var(--border); margin-top: 56px; }
+  .journey-step { flex: 1; background: var(--surface); padding: 20px 16px; text-align: center; font-size: 12px; color: var(--white-ghost); transition: background .3s, color .3s; border-right: 1px solid var(--border); position: relative; }
+  .journey-step:last-child { border-right: none; }
+  .journey-step:hover { background: var(--card); color: var(--white-dim); }
+  .journey-step::after { content: '→'; position: absolute; right: -8px; top: 50%; transform: translateY(-50%); font-size: 10px; color: var(--border-mid); z-index: 1; }
+  .journey-step:last-child::after { display: none; }
+
+  /* ══════════ WHY ══════════ */
+  #why { background: var(--black); }
+  .why-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; background: var(--border); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 2px; }
+  .why-stat { background: var(--surface); padding: 40px 36px; transition: background .3s; position: relative; overflow: hidden; }
+  .why-stat:hover { background: var(--card); }
+  .why-stat::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease-out); }
+  .why-stat:hover::after { transform: scaleX(1); }
+  .why-num { font-family: var(--font-serif); font-size: clamp(40px, 5vw, 72px); font-weight: 600; color: var(--white); line-height: 1; margin-bottom: 12px; letter-spacing: -.02em; }
+  .why-num.accent { color: var(--accent); }
+  .why-desc { font-size: 14px; color: var(--white-ghost); line-height: 1.6; }
+
+  /* ══════════ RESEARCH ══════════ */
+  #research { background: var(--void); }
+  .research-intro { font-family: var(--font-serif); font-size: clamp(18px, 2.5vw, 28px); font-weight: 300; font-style: italic; color: var(--white-dim); max-width: 680px; margin-bottom: 56px; line-height: 1.5; }
+  .research-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 64px; }
+  .persona-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--border); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; margin-top: 56px; }
+  .persona-card { background: var(--surface); padding: 28px 24px; transition: background .4s; position: relative; overflow: hidden; }
+  .persona-card:hover { background: var(--card); }
+  .persona-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent); opacity: 0; transition: opacity .3s; }
+  .persona-card:hover::before { opacity: 1; }
+  .persona-visual { width: 100%; height: 120px; background: var(--card); border-radius: 2px; margin-bottom: 20px; overflow: hidden; display: flex; align-items: center; justify-content: center; position: relative; }
+  .persona-visual img { width: 100%; height: 100%; object-fit: cover; }
+  .persona-visual-fallback { font-size: 32px; opacity: .2; }
+  .persona-budget { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; opacity: .8; }
+  .persona-name { font-family: var(--font-serif); font-size: 18px; font-weight: 400; color: var(--white); margin-bottom: 10px; line-height: 1.3; }
+  .persona-priorities-label { font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--white-ghost); margin-bottom: 6px; }
+  .persona-priority { font-size: 12px; color: var(--white-dim); line-height: 1.6; }
+
+  /* ══════════ STRATEGY ══════════ */
+  #strategy { background: var(--black); }
+  .strategy-statement { font-family: var(--font-serif); font-size: clamp(24px, 4vw, 52px); font-weight: 300; line-height: 1.2; color: var(--white); max-width: 860px; margin-bottom: 64px; letter-spacing: -.01em; }
+  .strategy-statement em { font-style: italic; color: var(--accent); }
+  .shift-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; margin-bottom: 64px; }
+  .shift-box { background: var(--surface); border: 1px solid var(--border); padding: 36px; text-align: center; border-radius: 2px; transition: background .4s; }
+  .shift-box:hover { background: var(--card); }
+  .shift-box.from { border-color: var(--border); }
+  .shift-box.to { border-color: rgba(62,224,122,.3); background: rgba(62,224,122,.04); }
+  .shift-box.to:hover { background: rgba(62,224,122,.07); }
+  .shift-label { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--white-ghost); margin-bottom: 10px; }
+  .shift-title { font-family: var(--font-serif); font-size: 28px; font-weight: 600; color: var(--white); }
+  .shift-box.to .shift-title { color: var(--accent); }
+  .shift-arrow { font-size: 32px; color: var(--accent); opacity: .6; }
+  .principles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; }
+  .principle-card { background: var(--surface); padding: 48px 40px; transition: background .4s; position: relative; overflow: hidden; }
+  .principle-card:hover { background: var(--card); }
+  .principle-card::after { content: attr(data-num); position: absolute; bottom: -10px; right: 24px; font-family: var(--font-serif); font-size: 100px; font-weight: 600; color: rgba(255,255,255,.025); line-height: 1; pointer-events: none; }
+  .principle-tag { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  .principle-name { font-family: var(--font-serif); font-size: 22px; font-weight: 400; color: var(--white); margin-bottom: 14px; line-height: 1.3; }
+  .principle-desc { font-size: 15px; color: var(--white-dim); line-height: 1.7; }
+
+  /* ══════════ SCOPE / JOURNEY ══════════ */
+  #journey { background: var(--void); }
+  .journey-intro { font-family: var(--font-serif); font-size: clamp(18px, 2.5vw, 28px); font-weight: 300; font-style: italic; color: var(--white-dim); max-width: 680px; margin-bottom: 56px; line-height: 1.5; }
+  .buying-stages { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 2px; overflow: hidden; background: var(--border); }
+  .stage-col { flex: 1; background: var(--surface); transition: background .4s, flex .5s var(--ease-out); cursor: none; position: relative; border-right: 1px solid var(--border); overflow: hidden; }
+  .stage-col:last-child { border-right: none; }
+  .stage-col:hover { background: var(--card); flex: 1.6; }
+  .stage-col::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; opacity: 0; transition: opacity .4s; }
+  .stage-col:hover::before { opacity: 1; }
+  .stage-col.s0::before { background: var(--border-mid); }
+  .stage-col.s1::before { background: #7B61FF; }
+  .stage-col.s2::before { background: var(--accent); }
+  .stage-col.s3::before { background: #3B8BD4; }
+  .stage-col.s4::before { background: #E8A038; }
+  .stage-col.s2 { background: rgba(62,224,122,.06); }
+  .stage-header { padding: 24px 20px 16px; border-bottom: 1px solid var(--border); }
+  .stage-name { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--white-ghost); margin-bottom: 6px; }
+  .stage-title { font-family: var(--font-serif); font-size: 17px; font-weight: 400; color: var(--white); line-height: 1.3; }
+  .stage-col.s2 .stage-title { color: var(--accent); }
+  .stage-body { padding: 16px 20px 24px; }
+  .stage-item { font-size: 12px; color: var(--white-ghost); line-height: 1.65; margin-bottom: 6px; }
+  .stage-item.bold { color: var(--white-dim); font-weight: 500; }
+  .stage-badge { display: inline-block; margin-top: 10px; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); border: 1px solid rgba(62,224,122,.3); padding: 3px 8px; border-radius: 100px; }
+
+  /* GTM cards */
+  .gtm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; margin-top: 56px; }
+  .gtm-card { background: var(--surface); padding: 40px; transition: background .4s; }
+  .gtm-card:hover { background: var(--card); }
+  .gtm-card-label { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  .gtm-card-title { font-family: var(--font-serif); font-size: 22px; font-weight: 400; color: var(--white); margin-bottom: 14px; line-height: 1.3; }
+  .gtm-card-body { font-size: 15px; color: var(--white-dim); line-height: 1.7; }
+
+  /* ══════════ ITERATIONS ══════════ */
+  #iterations { background: var(--black); }
+  .iteration-row { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; margin-bottom: 80px; padding-bottom: 80px; border-bottom: 1px solid var(--border); }
+  .iteration-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .iteration-row.reverse { direction: rtl; }
+  .iteration-row.reverse > * { direction: ltr; }
+  .iter-label { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  .iter-title { font-family: var(--font-serif); font-size: clamp(22px, 3vw, 34px); font-weight: 300; color: var(--white); margin-bottom: 16px; line-height: 1.25; }
+  .iter-body { font-size: 15px; color: var(--white-dim); line-height: 1.75; }
+  .mobile-frame { border-radius: 20px; border: 1px solid var(--border); overflow: hidden; background: var(--surface); transition: transform .5s var(--ease-out), border-color .3s, box-shadow .5s; cursor: none; max-width: 320px; margin: 0 auto; }
+  .mobile-frame:hover { transform: translateY(-10px) scale(1.02); border-color: var(--border-mid); box-shadow: 0 40px 80px rgba(0,0,0,.6), 0 0 0 1px var(--border-mid); }
+  .mobile-frame-inner { aspect-ratio: 9/19.5; background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .mobile-frame-inner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .mobile-fallback { text-align: center; padding: 20px; z-index: 1; }
+  .mobile-fallback-icon { font-size: 24px; margin-bottom: 10px; opacity: .35; }
+  .mobile-fallback-name { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--white-dim); margin-bottom: 4px; }
+  .mobile-fallback-sub { font-size: 11px; color: var(--white-ghost); line-height: 1.5; }
+  .mobile-notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 80px; height: 24px; background: var(--black); border-radius: 0 0 14px 14px; z-index: 2; }
+  /* wide frame for web/desktop screens */
+  .wide-frame { border-radius: 12px; border: 1px solid var(--border); overflow: hidden; background: var(--surface); transition: transform .5s var(--ease-out), border-color .3s, box-shadow .5s; }
+  .wide-frame:hover { transform: translateY(-8px) scale(1.01); border-color: var(--border-mid); box-shadow: 0 40px 80px rgba(0,0,0,.6); }
+  .wide-frame-inner { aspect-ratio: 16/10; background: var(--surface); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+  .wide-frame-inner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .wide-fallback { text-align: center; z-index: 1; padding: 20px; }
+
+  /* ══════════ IMPACT ══════════ */
+  #impact { background: var(--void); }
+  .impact-hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 2px; }
+  .impact-stat { background: var(--surface); padding: 48px 36px; transition: background .3s; position: relative; overflow: hidden; }
+  .impact-stat:hover { background: var(--card); }
+  .impact-stat::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease-out); }
+  .impact-stat:hover::after { transform: scaleX(1); }
+  .impact-num { font-family: var(--font-serif); font-size: clamp(40px, 5vw, 72px); font-weight: 600; color: var(--white); line-height: 1; margin-bottom: 12px; letter-spacing: -.02em; }
+  .impact-num.positive { color: var(--accent); }
+  .impact-label { font-size: 14px; color: var(--white-ghost); line-height: 1.5; }
+  .contrib-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; margin-top: 56px; }
+  .contrib-card { background: var(--surface); padding: 40px; transition: background .4s; }
+  .contrib-card:hover { background: var(--card); }
+  .contrib-num { font-family: var(--font-serif); font-size: 40px; font-weight: 300; color: var(--accent); opacity: .6; line-height: 1; margin-bottom: 12px; }
+  .contrib-title { font-family: var(--font-serif); font-size: 20px; font-weight: 400; color: var(--white); margin-bottom: 10px; }
+  .contrib-body { font-size: 14px; color: var(--white-dim); line-height: 1.7; }
+
+  /* ══════════ CLOSING / FOOTER ══════════ */
+  .closing-editorial { padding: 80px 0; border-top: 1px solid var(--border); }
+  .closing-text { font-family: var(--font-serif); font-size: clamp(24px, 3.5vw, 48px); font-weight: 300; color: var(--white); line-height: 1.3; max-width: 900px; letter-spacing: -.01em; }
+  .closing-text em { font-style: italic; color: var(--accent); }
+  #footer { background: var(--black); border-top: 1px solid var(--border); }
+  .footer-cta { padding: 120px 0 80px; }
+  .footer-cta-label { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--white-ghost); margin-bottom: 24px; }
+  .footer-cta-text { font-family: var(--font-serif); font-size: clamp(36px, 6vw, 88px); font-weight: 300; font-style: italic; color: var(--white); line-height: 1.05; margin-bottom: 48px; letter-spacing: -.02em; }
+  .footer-cta-text em { color: var(--accent); font-style: normal; }
+  .footer-credits { display: flex; justify-content: space-between; align-items: flex-end; padding: 40px 0; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 20px; }
+  .footer-brand { font-family: var(--font-serif); font-size: 18px; color: var(--white-dim); font-weight: 300; }
+  .footer-meta { font-size: 13px; color: var(--white-ghost); letter-spacing: .06em; text-align: right; }
+
+  /* Pull quote */
+  .pull-quote { margin-top: 64px; padding: 48px; border-left: 2px solid var(--accent); background: rgba(62,224,122,.03); }
+  .pull-quote p { font-family: var(--font-serif); font-size: clamp(18px, 2vw, 24px); font-style: italic; color: var(--white); line-height: 1.55; margin-bottom: 16px; }
+  .pull-quote cite { font-size: 13px; color: var(--white-ghost); letter-spacing: .08em; text-transform: uppercase; font-style: normal; }
+
+  /* Collab photos */
+  .photo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; border-radius: 4px; overflow: hidden; margin-top: 32px; }
+  .photo-cell { aspect-ratio: 4/3; background: var(--surface); overflow: hidden; position: relative; }
+  .photo-cell img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease-out); }
+  .photo-cell:hover img { transform: scale(1.05); }
+  .photo-cell-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 24px; opacity: .15; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .container { padding: 0 24px; }
+    .hero-content { padding: 0 24px 60px; }
+    .intro-grid, .brand-grid, .shift-grid, .principles-grid, .iteration-row, .gtm-grid, .contrib-grid, .why-stats { grid-template-columns: 1fr; }
+    .iteration-row.reverse { direction: ltr; }
+    .buying-stages, .persona-cards { flex-direction: column; display: flex; }
+    .persona-cards { display: grid; grid-template-columns: 1fr 1fr; }
+    .impact-hero-stats, .research-stats { grid-template-columns: 1fr; }
+    .stat-strip { grid-template-columns: repeat(2,1fr); }
+    .shift-arrow { transform: rotate(90deg); text-align: center; }
+    .section-pad { padding: 90px 0; }
+    .footer-credits { flex-direction: column; align-items: flex-start; }
+    .footer-meta { text-align: left; }
+    .photo-grid { grid-template-columns: repeat(2,1fr); }
+    .intro-walkthrough { grid-template-columns: 1fr; gap: 32px; }
+    .journey-rail { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+
+<div id="pt-overlay"></div>
+<nav class="g-nav" id="g-nav">
+  <a href="index.html" class="g-nav-logo" data-pt>Kishore <span>Kumar Kannan</span></a>
+  <div class="g-nav-links">
+    <a href="index.html"            class="g-nav-link" data-pt>Home</a>
+    <div class="g-nav-sep"></div>
+    <a href="pulse.html"            class="g-nav-link" data-pt>Pulse</a>
+    <a href="ackodrive.html"        class="g-nav-link current" data-pt>AckoDrive</a>
+    <a href="ackodrive-slides.html" class="g-nav-link" data-pt>Slides</a>
+    <div class="g-nav-sep"></div>
+    <a href="media/Kishore_Kumar_Kannan_Resume.pdf" download class="g-nav-cta">↓ Resume</a>
+  </div>
+</nav>
+
+
+<!-- ══════════ HERO ══════════ -->
+<section id="hero">
+  <div class="hero-video-wrap" id="heroWrap">
+    <video id="heroVideo" muted loop playsinline
+      style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;display:block;">
+      <source src="media/hero-video.mp4" type="video/mp4">
+    </video>
+    <div class="hero-bg-placeholder"></div>
+    <div class="hero-fallback" id="heroFallback">
+      <div class="hero-placeholder-label">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="15" stroke="rgba(238,242,238,0.5)" stroke-width="1"/><path d="M13 11l8 5-8 5V11z" fill="rgba(238,242,238,0.5)"/></svg>
+        <p>Add hero-video.mp4 to /media/</p>
+      </div>
+    </div>
+  </div>
+  <div class="hero-grain"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-meta">
+      <div class="hero-meta-item"><span class="meta-label">Product</span><span class="meta-value">AckoDrive</span></div>
+      <div class="hero-meta-item"><span class="meta-label">Role</span><span class="meta-value">Principal Product Designer</span></div>
+      <div class="hero-meta-item"><span class="meta-label">Team</span><span class="meta-value">5 designers</span></div>
+      <div class="hero-meta-item"><span class="meta-label">Category</span><span class="meta-value">Platform Repositioning</span></div>
+    </div>
+    <h1 class="hero-title">Acko<br><em>Drive</em></h1>
+    <p class="hero-subtitle">How we repositioned an online car marketplace into India's first expert-led vehicle ownership platform.</p>
+  </div>
+  <div class="scroll-hint"><div class="scroll-hint-line"></div>Scroll</div>
+</section>
+
+<!-- ══════════ INTRO / ROLE ══════════ -->
+<section id="intro">
+  <div class="container section-pad">
+
+    <div class="eyebrow reveal">Introduction</div>
+    <p class="context-intro reveal reveal-delay-1" style="margin-bottom:0;max-width:780px;">
+      A design leader with 24+ years of experience. This is the story of how a team of five redesigned not just a product — but a platform's entire reason for existing.
+    </p>
+
+    <div class="intro-grid reveal reveal-delay-2">
+      <div class="intro-card">
+        <div class="intro-card-label">My Role</div>
+        <div class="intro-card-title">Principal Product Designer</div>
+        <p class="intro-card-body">Team of 5 — 4 product designers + 1 content designer. Set the direction, led research and design, drove strategic and executional alignment, people management and mentorship.</p>
+      </div>
+      <div class="intro-card">
+        <div class="intro-card-label">The Story Structure</div>
+        <div class="intro-card-title">Two lenses. One platform.</div>
+        <p class="intro-card-body">We zoom out to understand the full problem space — context, research, strategy, repositioning. Then zoom in on the Make and Model page: the highest-traffic surface, and the one where the new positioning had to land.</p>
+      </div>
+    </div>
+
+    <div class="intro-walkthrough reveal reveal-delay-3">
+      <div>
+        <div class="walk-group-label">Zoom Out</div>
+        <div class="walk-item active"><div class="walk-dot"></div><span class="walk-text">Problem discovery</span></div>
+        <div class="walk-item active"><div class="walk-dot"></div><span class="walk-text">Design Strategy</span></div>
+        <div class="walk-item active"><div class="walk-dot"></div><span class="walk-text">Repositioning</span></div>
+        <div class="walk-item active"><div class="walk-dot"></div><span class="walk-text">Full Journey</span></div>
+      </div>
+      <div>
+        <div class="walk-group-label">Zoom In</div>
+        <div class="walk-item active"><div class="walk-dot"></div><span class="walk-text">Make and model page</span></div>
+        <div class="walk-item active"><div class="walk-dot"></div><span class="walk-text">5 iterations</span></div>
+        <div class="walk-item active"><div class="walk-dot"></div><span class="walk-text">Impact</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ CONTEXT ══════════ -->
+<section id="context">
+  <div class="container section-pad">
+
+    <div class="eyebrow reveal">Background & Context</div>
+    <p class="context-intro reveal reveal-delay-1">
+      Acko Insurance — India's #1 insurance app, trusted by over <em>8 crore users</em> — had a vehicle-focused sibling: AckoDrive. A premium, expert-led vehicle ownership platform positioned around Buy · Service · Sell.
+    </p>
+
+    <div class="brand-grid reveal reveal-delay-2">
+      <div class="brand-card insurance">
+        <div class="brand-visual">
+          <img src="media/acko-insurance.jpg" alt="Acko Insurance"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="brand-visual-fallback" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;">🛡️</div>
+          <span class="brand-visual-label">Acko Insurance · Visual placeholder</span>
+        </div>
+        <div class="brand-tag">Parent Brand</div>
+        <div class="brand-name">Acko Insurance</div>
+        <p class="brand-desc">India's #1 insurance app. Trusted by over 8 crore users. The brand trust and distribution that powers AckoDrive's entry into every car purchase journey.</p>
+        <div class="brand-sub">8 Crore+ users · India's leading insurtech</div>
+      </div>
+      <div class="brand-card drive">
+        <div class="brand-visual">
+          <img src="media/ackodrive-platform.jpg" alt="AckoDrive Platform"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="brand-visual-fallback" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;">🚗</div>
+          <span class="brand-visual-label">AckoDrive · Visual placeholder</span>
+        </div>
+        <div class="brand-tag">The Product</div>
+        <div class="brand-name">AckoDrive</div>
+        <p class="brand-desc">India's premium, expert-led vehicle ownership platform. Buy · Service · Sell. The ambition was to be the single platform a car owner turns to at every stage of ownership.</p>
+        <div class="brand-sub">Expert-led · Research to resale</div>
+      </div>
+    </div>
+
+    <div class="stat-strip reveal reveal-delay-3">
+      <div class="stat-cell">
+        <div class="stat-number">8 Mn</div>
+        <div class="stat-label">Monthly active users</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">1,400</div>
+        <div class="stat-label">Avg. monthly car bookings</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">600</div>
+        <div class="stat-label">Car deliveries per month</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ BRIEF ══════════ -->
+<section id="brief">
+  <div class="container section-pad">
+
+    <div class="eyebrow reveal">The Leadership Brief</div>
+
+    <div class="brief-quote-wrap reveal reveal-delay-1">
+      <blockquote class="brief-quote">
+        "Reposition AckoDrive from <em>transactional</em> to influential."
+      </blockquote>
+      <p class="brief-quote-attr">— The leadership mandate that started everything</p>
+    </div>
+
+    <div class="brief-list reveal reveal-delay-2">
+      <div class="brief-list-item">
+        <div class="brief-list-num">01</div>
+        <span class="brief-list-text">Become the single platform for the entire ownership lifecycle — Discovery → Research → Buy → Service → Maintain → Sell → Exchange</span>
+      </div>
+      <div class="brief-list-item">
+        <div class="brief-list-num">02</div>
+        <span class="brief-list-text">Move beyond discount-led positioning. Stop competing on price. Start competing on trust and expertise.</span>
+      </div>
+      <div class="brief-list-item">
+        <div class="brief-list-num">03</div>
+        <span class="brief-list-text">Build early influence in the "decision stage" — when a buyer is still forming their consideration set, not just when they're ready to book.</span>
+      </div>
+      <div class="brief-list-item">
+        <div class="brief-list-num">04</div>
+        <span class="brief-list-text">Establish trust through Opinionated Reviews — hiring top auto journalists who tell you what they actually think, not just a spec sheet.</span>
+      </div>
+    </div>
+
+    <div class="journey-rail reveal reveal-delay-3">
+      <div class="journey-step">Discovery</div>
+      <div class="journey-step">Research</div>
+      <div class="journey-step">Buy</div>
+      <div class="journey-step">Service</div>
+      <div class="journey-step">Maintain</div>
+      <div class="journey-step">Sell</div>
+      <div class="journey-step">Exchange</div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ WHY ══════════ -->
+<section id="why">
+  <div class="container section-pad">
+
+    <div class="eyebrow reveal">Why This Brief Came In</div>
+    <p class="research-intro reveal reveal-delay-1">
+      The data painted a clear picture. AckoDrive was being used as a transaction destination, not a research destination. Users arrived too late in their journey.
+    </p>
+
+    <div class="why-stats reveal reveal-delay-2">
+      <div class="why-stat">
+        <div class="why-num accent">82%</div>
+        <p class="why-desc">Users landed on AckoDrive after already deciding their car model — post-decision behaviour, not discovery behaviour</p>
+      </div>
+      <div class="why-stat">
+        <div class="why-num accent">70%+</div>
+        <p class="why-desc">Product page visits came from model-specific search queries — people who already knew what they wanted</p>
+      </div>
+      <div class="why-stat">
+        <div class="why-num">8–11%</div>
+        <p class="why-desc">Only this fraction of users engaged with any discovery content at all — the awareness and consideration layers were failing</p>
+      </div>
+      <div class="why-stat">
+        <div class="why-num">&lt;3%</div>
+        <p class="why-desc">Explored more than one car model — near-zero cross-model consideration happening on platform</p>
+      </div>
+    </div>
+
+    <div class="pull-quote reveal reveal-delay-3">
+      <p>"Business Goal ≠ User Goal. The platform was optimised for conversion — but users came to research. We were solving for the wrong moment."</p>
+      <cite>Design team · Problem framing</cite>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ RESEARCH ══════════ -->
+<section id="research">
+  <div class="container section-pad">
+
+    <div class="eyebrow reveal">The Research</div>
+    <p class="research-intro reveal reveal-delay-1">
+      We started to look out for what users really need. Car buying is not rational — it is cognitive, emotional, visceral, social, sentimental, and cultural all at once.
+    </p>
+
+    <div class="research-stats reveal reveal-delay-2">
+      <div class="stat-cell">
+        <div class="stat-number">18</div>
+        <div class="stat-label">Depth interviews across buyer segments</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">23</div>
+        <div class="stat-label">Call shadowing sessions</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">5</div>
+        <div class="stat-label">Showroom visits — in-person observation</div>
+      </div>
+    </div>
+
+    <p class="persona-section-title reveal" style="font-family:var(--font-serif);font-size:28px;font-weight:300;font-style:italic;color:var(--white-dim);margin-bottom:36px;">
+      Four buyer personas. One emotional truth: car ownership is a rollercoaster.
+    </p>
+
+    <div class="persona-cards reveal reveal-delay-1">
+      <div class="persona-card">
+        <div class="persona-visual">
+          <img src="media/persona-first-time.jpg" alt="First Time Buyers"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="persona-visual-fallback" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;">🎉</div>
+        </div>
+        <div class="persona-budget">Budget ₹5–10 Lakhs</div>
+        <div class="persona-name">First Time Car Buyers</div>
+        <div class="persona-priorities-label">Priorities</div>
+        <p class="persona-priority">Cost-effectiveness, fuel efficiency, low long-term maintenance</p>
+      </div>
+      <div class="persona-card">
+        <div class="persona-visual">
+          <img src="media/persona-family.jpg" alt="Value-Driven Family Buyers"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="persona-visual-fallback" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;">👨‍👩‍👦</div>
+        </div>
+        <div class="persona-budget">Budget ₹10–20 Lakhs</div>
+        <div class="persona-name">Value-Driven Family Buyers</div>
+        <div class="persona-priorities-label">Priorities</div>
+        <p class="persona-priority">Space, safety features, reliability, family comfort</p>
+      </div>
+      <div class="persona-card">
+        <div class="persona-visual">
+          <img src="media/persona-performance.jpg" alt="Performance Enthusiasts"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="persona-visual-fallback" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;">🏎️</div>
+        </div>
+        <div class="persona-budget">Budget ₹20–35 Lakhs</div>
+        <div class="persona-name">Performance & Premium Enthusiasts</div>
+        <div class="persona-priorities-label">Priorities</div>
+        <p class="persona-priority">High-end features, advanced tech, brand reputation, customisation</p>
+      </div>
+      <div class="persona-card">
+        <div class="persona-visual">
+          <img src="media/persona-luxury.jpg" alt="Luxury Buyers"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="persona-visual-fallback" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;">💎</div>
+        </div>
+        <div class="persona-budget">No budget constraints</div>
+        <div class="persona-name">Luxury Car Buyers</div>
+        <div class="persona-priorities-label">Priorities</div>
+        <p class="persona-priority">In-car tech, brand value, comfort, exclusivity</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ STRATEGY ══════════ -->
+<section id="strategy">
+  <div class="container section-pad">
+
+    <div class="eyebrow reveal">Design Strategy</div>
+    <p class="strategy-statement reveal reveal-delay-1">
+      How might we help Indians make <em>confident car decisions</em> — throughout the entire ownership cycle, not just at the moment of purchase?
+    </p>
+
+    <div class="shift-grid reveal reveal-delay-2">
+      <div class="shift-box from">
+        <div class="shift-label">Where we were</div>
+        <div class="shift-title">Transaction Destination</div>
+      </div>
+      <div class="shift-arrow reveal-delay-2">→</div>
+      <div class="shift-box to">
+        <div class="shift-label">Where we needed to be</div>
+        <div class="shift-title">Research Destination</div>
+      </div>
+    </div>
+
+    <p class="journey-intro reveal" style="margin-bottom:48px;">
+      Our new position: <strong style="font-weight:400;color:var(--white);">India's premium, expert-led vehicle ownership platform.</strong> Covering Research · Buy · Service · Maintain · Sell / Exchange.
+    </p>
+
+    <div class="principles-grid reveal reveal-delay-1">
+      <div class="principle-card" data-num="P1">
+        <div class="principle-tag">Principle 01</div>
+        <div class="principle-name">Expert-First, Always</div>
+        <p class="principle-desc">Every decision, every page, every piece of content must lead with expert voice. Not algorithms, not discounts — human expertise from top auto journalists who tell you what they actually think.</p>
+      </div>
+      <div class="principle-card" data-num="P2">
+        <div class="principle-tag">Principle 02</div>
+        <div class="principle-name">Cognitive Simplicity Over Feature Richness</div>
+        <p class="principle-desc">Car buying is already cognitively overwhelming — endless questions, opinions, quotations. The platform must reduce anxiety, not add to it. Remove before you add.</p>
+      </div>
+      <div class="principle-card" data-num="P3">
+        <div class="principle-tag">Principle 03</div>
+        <div class="principle-name">Guidance, Not Salesmanship</div>
+        <p class="principle-desc">The platform should feel like a trusted friend who knows cars, not a dealer trying to close a booking. Every nudge should serve the user's decision, not the platform's conversion.</p>
+      </div>
+      <div class="principle-card" data-num="P4">
+        <div class="principle-tag">Principle 04</div>
+        <div class="principle-name">Rooted in Indian Reality</div>
+        <p class="principle-desc">Indian car buyers think about mileage in Mumbai traffic, affordability in EMIs, family approval, and social signalling. The platform must understand and reflect these real-world contexts.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ FULL JOURNEY ══════════ -->
+<section id="journey">
+  <div class="container section-pad">
+
+    <div class="eyebrow reveal">The Full Journey</div>
+    <p class="journey-intro reveal reveal-delay-1">
+      We mapped where AckoDrive was positioned in the car buying funnel — and how far back we needed to move to build genuine influence. The arrow pointed left.
+    </p>
+
+    <div class="buying-stages reveal reveal-delay-2">
+      <div class="stage-col s0">
+        <div class="stage-header">
+          <div class="stage-name">Stage 1</div>
+          <div class="stage-title">Trigger</div>
+        </div>
+        <div class="stage-body">
+          <div class="stage-item">Life events — marriage, child, promotion</div>
+          <div class="stage-item">Career milestones — bonus, new job</div>
+        </div>
+      </div>
+      <div class="stage-col s1">
+        <div class="stage-header">
+          <div class="stage-name">Stage 2</div>
+          <div class="stage-title">Awareness</div>
+        </div>
+        <div class="stage-body">
+          <div class="stage-item">Family, friends, on-road presence</div>
+          <div class="stage-item">Basic filters & must-have features</div>
+        </div>
+      </div>
+      <div class="stage-col s2">
+        <div class="stage-header">
+          <div class="stage-name">Stage 3</div>
+          <div class="stage-title">Consideration</div>
+        </div>
+        <div class="stage-body">
+          <div class="stage-item bold">YouTube · Influencer reviews</div>
+          <div class="stage-item bold">Expert reviews · Dealers</div>
+          <div class="stage-item">Shortlisting cars</div>
+          <div class="stage-badge">Our new target</div>
+        </div>
+      </div>
+      <div class="stage-col s3">
+        <div class="stage-header">
+          <div class="stage-name">Stage 4</div>
+          <div class="stage-title">Decision</div>
+        </div>
+        <div class="stage-body">
+          <div class="stage-item">Carwale · Cardhekho</div>
+          <div class="stage-item">Shortlisting make, model, variant</div>
+          <div class="stage-item">Good-to-have features</div>
+          <div class="stage-item">On-road price checks</div>
+        </div>
+      </div>
+      <div class="stage-col s4">
+        <div class="stage-header">
+          <div class="stage-name">Stage 5</div>
+          <div class="stage-title">Buy</div>
+        </div>
+        <div class="stage-body">
+          <div class="stage-item bold">We were here</div>
+          <div class="stage-item">Offers, availability, booking</div>
+          <div class="stage-item">Finance & insurance</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gtm-grid reveal reveal-delay-3">
+      <div class="gtm-card">
+        <div class="gtm-card-label">GTM Move 01</div>
+        <div class="gtm-card-title">Car portfolio in the Acko app</div>
+        <p class="gtm-card-body">Target existing Acko insurance customers to introduce AckoDrive. When users who already trust Acko see their car in the app — FASTag, challans, insurance — we create a natural onramp to AckoDrive's expanded universe.</p>
+      </div>
+      <div class="gtm-card">
+        <div class="gtm-card-label">GTM Move 02</div>
+        <div class="gtm-card-title">Expert-Led Ownership Account</div>
+        <p class="gtm-card-body">A premium auto ownership account that unlocks opinionated expert content and AI-powered features. When users onboard, they're introduced to our team of auto journalists — real experts who shape the research experience from the first screen.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ ITERATIONS ══════════ -->
+<section id="iterations">
+  <div class="container section-pad">
+
+    <div class="eyebrow reveal">Zoom In · Make & Model Page</div>
+    <p class="journey-intro reveal reveal-delay-1">
+      The Make and Model page is AckoDrive's highest-traffic surface. 90% of users who land here have a research motive, not a booking intent. We ran 5 iterations to find the design that matched the user's actual mode.
+    </p>
+
+    <!-- Hypothesis -->
+    <div class="pull-quote reveal reveal-delay-2" style="margin-bottom:80px;margin-top:0;">
+      <p>"As car buying is a high-value transaction, 90% of users who land have research motive and are less likely to book. Shift the goal from conversion to lead generation. Move away from price-centric — play around the expert positioning."</p>
+      <cite>MM Page Hypothesis · Design team</cite>
+    </div>
+
+    <!-- Iteration 01 -->
+    <div class="iteration-row reveal">
+      <div>
+        <div class="iter-label">Iteration 01</div>
+        <div class="iter-title">Visual browsing experience</div>
+        <p class="iter-body">Car buying is visceral before it's rational. Lead with cinematic imagery and video. Keep the visual experience front and centre on the first fold, followed by expert ratings, reviews, and a showroom-like grid of content — Overview, Design, Expert Reviews, 360° view, Virtual Test Drive, Colours.</p>
+      </div>
+      <div class="mobile-frame">
+        <div class="mobile-frame-inner">
+          <div class="mobile-notch"></div>
+          <img src="media/iter-01-visual.png" alt="Iteration 01 - Visual browsing"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="mobile-fallback" style="display:none;">
+            <div class="mobile-fallback-icon">🎬</div>
+            <div class="mobile-fallback-name">Iteration 01</div>
+            <div class="mobile-fallback-sub">Visual browsing<br>Add iter-01-visual.png</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Iteration 02 -->
+    <div class="iteration-row reverse reveal">
+      <div>
+        <div class="iter-label">Iteration 02</div>
+        <div class="iter-title">SEO pages — reel-like scroll</div>
+        <p class="iter-body">Make the browsing experience seamless, like watching an Instagram reel. People glance, not read. Full-bleed colour exploration with swipeable colour variants, interior shots, and badge callouts — "Best-selling colour" — surfaced without requiring a tap.</p>
+      </div>
+      <div class="wide-frame">
+        <div class="wide-frame-inner">
+          <img src="media/iter-02-seo.png" alt="Iteration 02 - SEO pages"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="wide-fallback" style="display:none;">
+            <div class="mobile-fallback-icon">📱</div>
+            <div class="mobile-fallback-name">Iteration 02</div>
+            <div class="mobile-fallback-sub">SEO reel scroll<br>Add iter-02-seo.png</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Iteration 03 -->
+    <div class="iteration-row reveal">
+      <div>
+        <div class="iter-label">Iteration 03</div>
+        <div class="iter-title">Card stack — all in the first fold</div>
+        <p class="iter-body">Keep all important information above the fold. A stacked card pattern surfaces price, colours, mileage, variants, fuel options, and the expert rating — all accessible without scrolling. Designed to answer the 5 most common research questions in one view.</p>
+      </div>
+      <div class="mobile-frame">
+        <div class="mobile-frame-inner">
+          <div class="mobile-notch"></div>
+          <img src="media/iter-03-cards.png" alt="Iteration 03 - Card stack"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="mobile-fallback" style="display:none;">
+            <div class="mobile-fallback-icon">🃏</div>
+            <div class="mobile-fallback-name">Iteration 03</div>
+            <div class="mobile-fallback-sub">Card stack first fold<br>Add iter-03-cards.png</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Iteration 04 -->
+    <div class="iteration-row reverse reveal">
+      <div>
+        <div class="iter-label">Iteration 04</div>
+        <div class="iter-title">Simplified further — mindless scroll</div>
+        <p class="iter-body">We removed the card stack. It required a deliberate micro-interaction — a tap to expand — and we needed zero friction. Flat information grid below a full-bleed hero image. Expert rating surfaced prominently. Like scrolling past something beautiful on social media — you absorb without effort.</p>
+      </div>
+      <div class="mobile-frame">
+        <div class="mobile-frame-inner">
+          <div class="mobile-notch"></div>
+          <img src="media/iter-04-simplified.png" alt="Iteration 04 - Simplified"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="mobile-fallback" style="display:none;">
+            <div class="mobile-fallback-icon">✨</div>
+            <div class="mobile-fallback-name">Iteration 04</div>
+            <div class="mobile-fallback-sub">Simplified scroll<br>Add iter-04-simplified.png</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Iteration 05 -->
+    <div class="iteration-row reveal">
+      <div>
+        <div class="iter-label">Iteration 05 · Final</div>
+        <div class="iter-title">Simplified navigation — Expert views first</div>
+        <p class="iter-body">Three-tab navigation — Expert views · Buy smarter · Specs — replaces a long scrolling menu. Price shown clearly with EMI context. Expert video panel surfaces immediately below — "Hear from the AckoDrive experts." The page leads with trust, not transactions.</p>
+      </div>
+      <div class="mobile-frame">
+        <div class="mobile-frame-inner">
+          <div class="mobile-notch"></div>
+          <img src="media/iter-05-final.png" alt="Iteration 05 - Final"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="mobile-fallback" style="display:none;">
+            <div class="mobile-fallback-icon">🏆</div>
+            <div class="mobile-fallback-name">Iteration 05 · Final</div>
+            <div class="mobile-fallback-sub">Expert views first<br>Add iter-05-final.png</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ IMPACT ══════════ -->
+<section id="impact">
+  <div class="container section-pad">
+
+    <div class="eyebrow reveal">Impact</div>
+    <p class="research-intro reveal reveal-delay-1">
+      Launched as an MVP to experiment. The results validated the repositioning hypothesis — expert positioning drives lead generation better than discount positioning ever did.
+    </p>
+
+    <div class="impact-hero-stats reveal reveal-delay-2">
+      <div class="impact-stat">
+        <div class="impact-num positive">+50%</div>
+        <p class="impact-label">Surge in lead generation vs pre-revamp, without SEM spend</p>
+      </div>
+      <div class="impact-stat">
+        <div class="impact-num positive">630</div>
+        <p class="impact-label">Leads per month post-revamp, up from the pre-revamp baseline</p>
+      </div>
+      <div class="impact-stat">
+        <div class="impact-num">MVP</div>
+        <p class="impact-label">Launched as a controlled experiment — proving the direction before full build-out</p>
+      </div>
+    </div>
+
+    <!-- Service & Exchange -->
+    <div class="gtm-grid reveal reveal-delay-2" style="margin-top:2px;margin-bottom:64px;">
+      <div class="gtm-card">
+        <div class="wide-frame" style="margin-bottom:20px;">
+          <div class="wide-frame-inner">
+            <img src="media/service-flow.jpg" alt="Car Service flow"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="wide-fallback" style="display:none;">
+              <div class="mobile-fallback-icon">🔧</div>
+              <div class="mobile-fallback-name">Car Service</div>
+              <div class="mobile-fallback-sub">Add service-flow.jpg</div>
+            </div>
+          </div>
+        </div>
+        <div class="gtm-card-label">Beyond buying</div>
+        <div class="gtm-card-title">Car Service revamp</div>
+        <p class="gtm-card-body">Service that delivers more than just repairs. We also redesigned the car service and car exchange workflows — bringing the same expert-first, trust-led design language to post-purchase experiences.</p>
+      </div>
+      <div class="gtm-card">
+        <div class="wide-frame" style="margin-bottom:20px;">
+          <div class="wide-frame-inner">
+            <img src="media/exchange-flow.jpg" alt="Car Exchange flow"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="wide-fallback" style="display:none;">
+              <div class="mobile-fallback-icon">🔄</div>
+              <div class="mobile-fallback-name">Car Exchange</div>
+              <div class="mobile-fallback-sub">Add exchange-flow.jpg</div>
+            </div>
+          </div>
+        </div>
+        <div class="gtm-card-label">Closing the loop</div>
+        <div class="gtm-card-title">Sell & Exchange</div>
+        <p class="gtm-card-body">Sell used car at the best price in Bengaluru. Instant quote, best price in market, same-day payment. The platform now covers the full ownership arc — from first research query to final resale.</p>
+      </div>
+    </div>
+
+    <!-- My Contribution -->
+    <div class="eyebrow reveal">My Contribution</div>
+    <div class="contrib-grid reveal reveal-delay-1">
+      <div class="contrib-card">
+        <div class="contrib-num">01</div>
+        <div class="contrib-title">Leading and navigating ambiguity</div>
+        <p class="contrib-body">Running design workshops, keeping design spirit high, conceptualising ideas, presenting to leadership, working through feedback and delivering high-quality, fast-churning design concepts through a repositioning that had no clear template.</p>
+      </div>
+      <div class="contrib-card">
+        <div class="contrib-num">02</div>
+        <div class="contrib-title">Cross-stakeholder alignment</div>
+        <p class="contrib-body">Aligning Content leadership, SEO, Marketing, and Engineering around a shared design vision. Ensuring the repositioning wasn't just a UI change but a platform-wide shift in how every team thought about the user.</p>
+      </div>
+      <div class="contrib-card">
+        <div class="contrib-num">03</div>
+        <div class="contrib-title">Parallel delivery</div>
+        <p class="contrib-body">Delivering other platform experiences — service flows, exchange, car portfolio in Acko app — while simultaneously driving the revamp. Managing team capacity and prioritisation across competing timelines.</p>
+      </div>
+      <div class="contrib-card">
+        <div class="contrib-num">04</div>
+        <div class="contrib-title">Fostering AI-first ideas</div>
+        <p class="contrib-body">Championing AI-native features: comparison videos, AI avatar explanations, chatbot experiences. Working with engineers in the Ackathon to prototype and build these ideas, not just conceive them.</p>
+      </div>
+    </div>
+
+    <!-- Design-a-thon -->
+    <div class="eyebrow reveal" style="margin-top:80px;">Collaborative Design</div>
+    <p class="journey-intro reveal reveal-delay-1">
+      Conducted a 3-day design-a-thon for generating fresh ideas across Buy, Sell, and Service. Then took the best AI ideas into the Ackathon to build them with engineers.
+    </p>
+    <div class="photo-grid reveal reveal-delay-2">
+      <div class="photo-cell">
+        <img src="media/designathon-1.jpg" alt="Design-a-thon"
+          onerror="this.style.display='none';">
+        <div class="photo-cell-fallback">🎨</div>
+      </div>
+      <div class="photo-cell">
+        <img src="media/designathon-2.jpg" alt="Team session"
+          onerror="this.style.display='none';">
+        <div class="photo-cell-fallback">👥</div>
+      </div>
+      <div class="photo-cell">
+        <img src="media/designathon-3.jpg" alt="Workshop"
+          onerror="this.style.display='none';">
+        <div class="photo-cell-fallback">📋</div>
+      </div>
+      <div class="photo-cell">
+        <img src="media/designathon-4.jpg" alt="AckoDrive team"
+          onerror="this.style.display='none';">
+        <div class="photo-cell-fallback">🏆</div>
+      </div>
+    </div>
+
+    <!-- Closing editorial -->
+    <div class="closing-editorial reveal">
+      <p class="closing-text">The brief was to reposition a marketplace.<br><em>The real work was repositioning trust.</em><br>AckoDrive is now the platform Indians turn to when they're still deciding — not just when they're ready to buy.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer id="footer">
+  <div class="container">
+    <div class="footer-cta">
+      <p class="footer-cta-label">AckoDrive · Positioning Case Study</p>
+      <p class="footer-cta-text">Started as:<br>"reposition from<br>transactional."<br><em>Became: India's<br>research destination.</em></p>
+
+    <!-- next/prev project links -->
+    <div style="margin-top:32px;display:flex;gap:14px;flex-wrap:wrap;">
+      <a href="pulse.html" data-pt style="font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:#3EE07A;text-decoration:none;border:1px solid rgba(62,224,122,.28);padding:9px 20px;border-radius:2px;transition:background .3s;" onmouseenter="this.style.background='rgba(62,224,122,.08)'" onmouseleave="this.style.background=''">Next: Pulse →</a>
+      <a href="ackodrive-slides.html" data-pt style="font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:rgba(240,235,225,.4);text-decoration:none;border:1px solid rgba(255,255,255,.1);padding:9px 20px;border-radius:2px;transition:background .3s;" onmouseenter="this.style.background='rgba(255,255,255,.04)'" onmouseleave="this.style.background=''">View Slides →</a>
+      <a href="index.html" data-pt style="font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:rgba(240,235,225,.4);text-decoration:none;border:1px solid rgba(255,255,255,.1);padding:9px 20px;border-radius:2px;transition:background .3s;" onmouseenter="this.style.background='rgba(255,255,255,.04)'" onmouseleave="this.style.background=''">← Home</a>
+    </div>
+    </div>
+    <div class="footer-credits">
+      <div>
+        <div class="footer-brand">AckoDrive · Acko</div>
+        <div style="font-size:13px;color:var(--white-ghost);margin-top:6px;">Expert-led vehicle ownership platform · Buy · Service · Sell</div>
+      </div>
+      <div class="footer-meta">
+        Principal Product Designer · Team of 5<br>
+        5 iterations · 3-day design-a-thon · +50% lead generation
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  /* ─── CURSOR ─── */
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  });
+  (function animRing() {
+    rx += (mx - rx) * .12; ry += (my - ry) * .12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  })();
+  document.querySelectorAll('a,button,.brand-card,.stage-col,.mobile-frame,.wide-frame,.stat-cell,.impact-stat,.why-stat,.persona-card,.principle-card,.gtm-card,.contrib-card,.iteration-row,.brief-list-item,.nav-menu,.photo-cell').forEach(el => {
+    el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+    el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+  });
+
+  /* ─── SCROLL REVEAL ─── */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: .08, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+
+  /* ── GLOBAL NAV: scroll + page transitions ── */
+  (function() {
+    var nav = document.getElementById('g-nav');
+    var ov  = document.getElementById('pt-overlay');
+    // Scroll glassing
+    window.addEventListener('scroll', function() {
+      nav.classList.toggle('solid', window.scrollY > 30);
+    }, { passive: true });
+    // Start solid if not at top
+    if (window.scrollY > 30) nav.classList.add('solid');
+    // Page transitions
+    document.querySelectorAll('[data-pt]').forEach(function(el) {
+      el.addEventListener('click', function(e) {
+        var href = el.getAttribute('href');
+        if (!href || href.charAt(0) === '#') return;
+        e.preventDefault();
+        ov.classList.add('leave');
+        setTimeout(function() { window.location.href = href; }, 480);
+      });
+    });
+    // Fade in on arrival
+    window.addEventListener('pageshow', function() {
+      ov.classList.remove('leave');
+    });
+  })();
+
+
+  /* ─── PROGRESS ─── */
+  const prog = document.getElementById('progress');
+  window.addEventListener('scroll', () => {
+    prog.style.width = ((window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100) + '%';
+  }, { passive: true });
+
+  /* ─── PARALLAX HERO ─── */
+  const heroContent = document.querySelector('.hero-content');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY < window.innerHeight) {
+      heroContent.style.transform = `translateY(${window.scrollY * .25}px)`;
+      heroContent.style.opacity = 1 - (window.scrollY / (window.innerHeight * .8));
+    }
+  }, { passive: true });
+
+  /* ─── VIDEO ─── */
+  const heroVideo = document.getElementById('heroVideo');
+  const heroFallback = document.getElementById('heroFallback');
+  function tryPlay() {
+    if (!heroVideo) return;
+    heroVideo.load();
+    heroVideo.play().catch(() => {
+      heroVideo.muted = true;
+      heroVideo.play().catch(() => {
+        heroVideo.style.display = 'none';
+        heroFallback.style.display = 'flex';
+      });
+    });
+  }
+  heroVideo.addEventListener('error', () => { heroVideo.style.display = 'none'; heroFallback.style.display = 'flex'; });
+  heroVideo.addEventListener('loadeddata', () => { heroFallback.style.display = 'none'; });
+  tryPlay(); setTimeout(tryPlay, 500);
+
+  /* ─── MOBILE FRAME STAGGER ─── */
+  document.querySelectorAll('.mobile-frame, .wide-frame').forEach((el, i) => { el.style.transitionDelay = (i * .04) + 's'; });
+</script>
+</body>
+</html>

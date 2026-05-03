@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AckoDrive · Positioning Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #080A0C;
+  --bg2: #0C0F12;
+  --surface: #111518;
+  --border: rgba(255,255,255,0.13);       /* +20% contrast from 0.07 */
+  --border-mid: rgba(255,255,255,0.22);
+  --white: #F0F4F0;
+  --dim: rgba(240,244,240,0.82);          /* +20% from 0.72 */
+  --ghost: rgba(240,244,240,0.52);        /* +20% from 0.38 */
+  --green: #52D87A;
+  --green-dim: rgba(82,216,122,0.15);
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'Inter', system-ui, sans-serif;
+  --ease: cubic-bezier(0.16,1,0.3,1);
+}
+
+html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); }
+
+body {
+  font-family: var(--sans);
+  font-weight: 300;
+  color: var(--white);
+  cursor: none;
+  user-select: none;
+}
+
+/* ── CURSOR ── */
+#cur {
+  position:fixed; width:8px; height:8px; border-radius:50%;
+  background:var(--green); pointer-events:none; z-index:9999;
+  transform:translate(-50%,-50%);
+  transition: width .25s, height .25s;
+  mix-blend-mode: difference;
+}
+body.hov #cur { width:14px; height:14px; }
+
+/* ── SLIDE STAGE ── */
+#stage {
+  position:fixed; inset:0;
+  display:flex; align-items:center; justify-content:center;
+}
+
+/* ── SLIDE — richer transitions ── */
+.slide {
+  position:absolute; inset:0;
+  display:flex;
+  opacity:0; pointer-events:none;
+  transition: opacity .55s var(--ease), transform .55s var(--ease), filter .55s var(--ease);
+  transform: translateX(80px) scale(.98);
+  filter: blur(4px);
+  background: var(--bg);
+  overflow: hidden;
+}
+.slide.active {
+  opacity:1; pointer-events:all;
+  transform: translateX(0) scale(1);
+  filter: blur(0);
+}
+.slide.exit {
+  opacity:0;
+  transform: translateX(-80px) scale(.98);
+  filter: blur(4px);
+  transition: opacity .38s var(--ease), transform .38s var(--ease), filter .38s var(--ease);
+}
+
+/* BG radial glow */
+.slide::before {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background: radial-gradient(ellipse 60% 50% at 70% 20%, rgba(62,180,100,.04) 0%, transparent 60%);
+}
+
+/* grain */
+.slide::after {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  opacity:.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px;
+}
+
+/* ── SLIDE INNER ── */
+.s-inner {
+  position:relative; z-index:1;
+  width:100%; height:100%;
+  padding: 80px 80px 64px;   /* extra top padding so label clears home button */
+  display:flex; flex-direction:column;
+  justify-content:flex-end;
+}
+.s-inner.center { justify-content:center; align-items:center; text-align:center; }
+.s-inner.top { justify-content:flex-start; }
+.s-inner.split { flex-direction:row; align-items:stretch; padding:0; }
+
+/* ── SLIDE LABEL — moved down to clear back button ── */
+.s-label {
+  font-family: var(--serif);
+  font-size: clamp(16px, 1.5vw, 22px);   /* bigger: was 13–18px */
+  font-style: italic;
+  color: var(--green);
+  position:absolute; top:84px; left:80px; /* was top:48px */
+  letter-spacing:.01em;
+  animation: fadeIn .6s var(--ease) .1s both;
+}
+
+/* ── TYPOGRAPHY ── */
+/* s-tag — small caps labels like "Research" "Buy" — +2pt */
+.s-tag {
+  font-family: var(--sans);
+  font-size: clamp(11px, 1vw, 14px);      /* was 9–11px */
+  letter-spacing:.14em; text-transform:uppercase;
+  color: var(--ghost); margin-bottom:16px;
+  font-weight: 500;
+}
+
+/* s-h1 — large serif display — stays serif */
+.s-h1 {
+  font-family: var(--serif);
+  font-size: clamp(48px, 7vw, 96px);
+  font-weight: 300; line-height:.92;
+  color:var(--white); letter-spacing:-.02em;
+  animation: fadeUp .8s var(--ease) .2s both;
+}
+.s-h1 em { font-style:italic; color:var(--green); }
+.s-h1 strong { font-weight:600; }
+
+/* s-h2 — section heading — serif */
+.s-h2 {
+  font-family: var(--serif);
+  font-size: clamp(28px, 3.5vw, 52px);
+  font-weight: 300; line-height:1.15;
+  color:var(--white); letter-spacing:-.01em;
+  animation: fadeUp .8s var(--ease) .2s both;
+}
+.s-h2 em { font-style:italic; color:var(--green); }
+.s-h2 strong { font-weight:600; }
+
+/* s-h3 — sub-heading — serif */
+.s-h3 {
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.4vw, 32px);   /* was 18–30px */
+  font-weight: 400; line-height:1.3;
+  color:var(--white); margin-bottom:16px;
+}
+.s-h3 em { font-style:italic; color:var(--green); }
+
+/* s-body — paragraph body text — Inter, +2pt */
+.s-body {
+  font-family: var(--sans);
+  font-size: clamp(16px, 1.5vw, 20px);   /* was 14–18px */
+  color:var(--dim); line-height:1.75;
+  max-width:700px; font-weight:300;
+}
+.s-body strong { color:var(--white); font-weight:500; }
+.s-body em { color:var(--green); font-style:normal; }
+
+/* s-big — hero display — serif */
+.s-big {
+  font-family: var(--serif);
+  font-size: clamp(40px, 6vw, 88px);
+  font-weight: 300; line-height:1.1;
+  color:var(--white); letter-spacing:-.02em;
+  animation: fadeUp .8s var(--ease) .15s both;
+}
+.s-big em { font-style:italic; color:var(--green); }
+.s-big strong { font-weight:600; }
+
+/* ── BULLETS — Inter body, +2pt ── */
+.s-bullets { display:flex; flex-direction:column; gap:14px; max-width:800px; }
+.s-bullet {
+  display:flex; gap:16px; align-items:flex-start;
+  animation: fadeUp .6s var(--ease) both;
+}
+.s-bullet-dot {
+  width:5px; height:5px; border-radius:50%;
+  background:var(--green); opacity:.8;
+  flex-shrink:0; margin-top:10px;
+}
+.s-bullet-text {
+  font-family: var(--sans);
+  font-size: clamp(15px, 1.4vw, 19px);   /* was 13–17px */
+  color:var(--dim); line-height:1.7; font-weight:300;
+}
+.s-bullet-text strong { color:var(--white); font-weight:500; }
+.s-bullet-text em { color:var(--green); font-style:normal; }
+
+/* Nested bullet */
+.s-sub-bullets { margin-top:10px; display:flex; flex-direction:column; gap:8px; padding-left:4px; }
+.s-sub-bullet { display:flex; gap:12px; align-items:flex-start; }
+.s-sub-dot { width:3px; height:3px; border-radius:50%; background:var(--ghost); flex-shrink:0; margin-top:10px; }
+.s-sub-text {
+  font-family: var(--sans);
+  font-size:clamp(13px,1.2vw,16px);       /* was 12–15px */
+  color:var(--ghost); line-height:1.6; font-weight:300;
+}
+.s-sub-text strong { color:var(--dim); font-weight:500; }
+.s-sub-text em { color:var(--green); font-style:normal; }
+
+/* ── LOGO PILLS ── */
+.logo-pills { display:flex; gap:12px; flex-wrap:wrap; margin-top:8px; }
+.logo-pill {
+  display:flex; align-items:center; gap:8px;
+  border:1px solid var(--border-mid); border-radius:6px;
+  padding:8px 18px; font-size:clamp(13px,1.2vw,16px);
+  color:var(--dim); font-family: var(--sans);
+}
+
+/* ── TAGS ROW — +2pt ── */
+.tag-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
+.stag {
+  font-family: var(--sans);
+  font-size:clamp(12px,1vw,14px);         /* was 10–12px */
+  letter-spacing:.06em;
+  border:1px solid rgba(82,216,122,.35); border-radius:100px;
+  padding:5px 16px; color:var(--green);
+  background:rgba(82,216,122,.06);
+  font-weight:500;
+}
+
+/* ── STATS STRIP ── */
+.s-stats { display:flex; gap:0; margin-top:0; flex-shrink:0; }
+.s-stat {
+  flex:1; padding:28px 32px;
+  border-right:1px solid var(--border);
+  animation: fadeUp .6s var(--ease) both;
+}
+.s-stat:last-child { border-right:none; }
+.s-stat-num {
+  font-family:var(--serif);
+  font-size:clamp(36px,4.5vw,64px);
+  font-weight:600; line-height:1;
+  color:var(--white); letter-spacing:-.02em; margin-bottom:8px;
+}
+.s-stat-label {
+  font-family: var(--sans);
+  font-size:clamp(12px,1vw,14px);         /* was 11–13px */
+  color:var(--ghost); text-transform:uppercase; letter-spacing:.08em; font-weight:500;
+}
+
+/* ── SPLIT LAYOUT ── */
+.s-left {
+  width:45%; padding:100px 56px 80px;    /* extra top for label clearance */
+  display:flex; flex-direction:column;
+  justify-content:center; gap:24px;
+  border-right:1px solid var(--border);
+}
+.s-right {
+  flex:1; padding:48px 56px;
+  display:flex; flex-direction:column;
+  justify-content:center; gap:20px;
+}
+.s-right.media {
+  padding:0; overflow:hidden; position:relative;
+}
+.s-right.media img {
+  width:100%; height:100%; object-fit:cover;
+  display:block;
+}
+.s-media-fallback {
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:10px;
+  background: linear-gradient(135deg, #0a0f0a, #0d1a0d);
+}
+.s-media-fallback-icon { font-size:36px; opacity:.2; }
+.s-media-fallback-label {
+  font-family: var(--sans);
+  font-size:13px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--ghost); text-align:center; max-width:180px; line-height:1.5;
+}
+
+/* ── FULL BG IMAGE ── */
+.s-fullbg { position:absolute; inset:0; background-size:cover; background-position:center; }
+.s-fullbg img { width:100%; height:100%; object-fit:cover; display:block; }
+.s-fullbg-overlay { position:absolute; inset:0; background:linear-gradient(to right, rgba(8,10,12,.92) 45%, rgba(8,10,12,.55) 100%); }
+
+/* ── CARD GRID ── */
+.s-cards { display:grid; gap:12px; }
+.s-cards.cols2 { grid-template-columns:1fr 1fr; }
+.s-cards.cols3 { grid-template-columns:1fr 1fr 1fr; }
+.s-cards.cols4 { grid-template-columns:1fr 1fr 1fr 1fr; }
+.s-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:4px; padding:24px 20px;
+  transition: background .3s;
+  animation: fadeUp .6s var(--ease) both;
+}
+.s-card-img {
+  width:100%; aspect-ratio:16/10;
+  overflow:hidden; border-radius:3px;
+  margin-bottom:14px; background:#0d1510;
+  position:relative;
+}
+.s-card-img img { width:100%; height:100%; object-fit:cover; }
+.s-card-img-fallback { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:20px; opacity:.15; }
+.s-card-label {
+  font-family: var(--sans);
+  font-size:clamp(10px,.9vw,13px);        /* +2pt from 9–11px */
+  letter-spacing:.1em; text-transform:uppercase; color:var(--ghost); margin-bottom:6px; font-weight:500;
+}
+.s-card-title { font-family:var(--serif); font-size:clamp(15px,1.4vw,20px); font-weight:400; color:var(--white); margin-bottom:8px; line-height:1.3; }
+.s-card-body {
+  font-family: var(--sans);
+  font-size:clamp(12px,1.1vw,15px);       /* +2pt */
+  color:var(--ghost); line-height:1.6; font-weight:300;
+}
+.s-card-body strong { color:var(--dim); font-weight:500; }
+
+/* ── PERSONA CARD ── */
+.persona-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:4px; overflow:hidden;
+  animation:fadeUp .6s var(--ease) both;
+}
+.persona-img { width:100%; aspect-ratio:3/2; overflow:hidden; background:#0d1510; position:relative; }
+.persona-img img { width:100%; height:100%; object-fit:cover; }
+.persona-img-fallback { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:28px; opacity:.15; }
+.persona-body { padding:16px 18px; }
+.persona-budget {
+  font-family: var(--sans);
+  font-size:clamp(11px,.95vw,13px);       /* +2pt */
+  color:var(--green); letter-spacing:.07em; margin-bottom:4px; font-weight:500;
+}
+.persona-name { font-family:var(--serif); font-size:clamp(14px,1.2vw,18px); font-weight:400; color:var(--white); margin-bottom:6px; }
+.persona-pri-label {
+  font-family: var(--sans);
+  font-size:clamp(10px,.85vw,12px);       /* +2pt */
+  letter-spacing:.1em; text-transform:uppercase; color:var(--ghost); margin-bottom:4px; font-weight:500;
+}
+.persona-pri {
+  font-family: var(--sans);
+  font-size:clamp(12px,1vw,14px);         /* +2pt */
+  color:var(--dim); line-height:1.5; font-weight:300;
+}
+
+/* ── JOURNEY RAIL ── */
+.journey-rail { display:flex; gap:0; border:1px solid var(--border); border-radius:3px; overflow:hidden; }
+.j-step {
+  flex:1; padding:18px 14px; border-right:1px solid var(--border);
+  position:relative; transition:background .3s;
+}
+.j-step:last-child { border-right:none; }
+.j-step.active { background:rgba(82,216,122,.06); }
+.j-step-name {
+  font-family: var(--sans);
+  font-size:clamp(10px,.85vw,12px); letter-spacing:.1em; text-transform:uppercase;
+  color:var(--ghost); margin-bottom:6px; font-weight:500;
+}
+.j-step-title { font-family:var(--serif); font-size:clamp(13px,1.2vw,18px); font-weight:400; color:var(--white); margin-bottom:8px; }
+.j-step.active .j-step-title { color:var(--green); }
+.j-item {
+  font-family: var(--sans);
+  font-size:clamp(11px,.95vw,13px);
+  color:var(--ghost); line-height:1.5; margin-bottom:3px; font-weight:300;
+}
+.j-item.bold { color:var(--dim); font-weight:500; }
+.j-badge {
+  display:inline-block; margin-top:8px;
+  font-family: var(--sans);
+  font-size:clamp(9px,.8vw,11px); letter-spacing:.1em;
+  border:1px solid rgba(82,216,122,.45); color:var(--green);
+  padding:2px 8px; border-radius:100px; font-weight:500;
+}
+
+/* ── SHIFT BOX ── */
+.shift-wrap { display:flex; gap:20px; align-items:center; margin-top:8px; }
+.shift-box {
+  flex:1; border:1px solid var(--border-mid); border-radius:3px;
+  padding:28px 32px; text-align:center;
+}
+.shift-box.to { border-color:rgba(82,216,122,.45); background:rgba(82,216,122,.04); }
+.shift-lbl {
+  font-family: var(--sans);
+  font-size:clamp(10px,.9vw,13px); letter-spacing:.12em; text-transform:uppercase;
+  color:var(--ghost); margin-bottom:8px; font-weight:500;
+}
+.shift-title { font-family:var(--serif); font-size:clamp(18px,2vw,28px); font-weight:600; color:var(--white); }
+.shift-box.to .shift-title { color:var(--green); }
+.shift-arrow { font-size:clamp(20px,2.5vw,36px); color:var(--green); opacity:.6; flex-shrink:0; }
+
+/* ── TIMELINE ── */
+.timeline { display:flex; flex-direction:column; gap:0; }
+.tl-row {
+  display:grid; grid-template-columns:140px 1fr;
+  gap:0; border-bottom:1px solid var(--border);
+  padding:18px 0; animation:fadeUp .5s var(--ease) both;
+}
+.tl-row:first-child { border-top:1px solid var(--border); }
+.tl-date { font-family: var(--sans); font-size:clamp(12px,1vw,14px); color:var(--ghost); padding-right:20px; border-right:1px solid var(--border); font-weight:300; }
+.tl-role { padding-left:24px; }
+.tl-company { font-family:var(--serif); font-size:clamp(14px,1.3vw,18px); font-weight:400; color:var(--white); margin-bottom:3px; }
+.tl-title { font-family: var(--sans); font-size:clamp(12px,1vw,14px); color:var(--dim); font-weight:300; }
+
+/* ── DIVIDER LINE ── */
+.s-divider { width:40px; height:1px; background:var(--green); opacity:.6; margin:16px 0; }
+
+/* ── SLIDE NUMBER ── */
+#slide-num {
+  position:fixed; bottom:28px; left:50%;
+  transform:translateX(-50%);
+  font-family: var(--sans);
+  font-size:11px; letter-spacing:.12em; color:var(--ghost);
+  z-index:100; display:flex; align-items:center; gap:12px;
+}
+#slide-num span { color:var(--green); }
+#slide-num .total { color:var(--ghost); }
+
+/* ── PROGRESS BAR ── */
+#pbar { position:fixed; bottom:0; left:0; right:0; height:2px; background:rgba(255,255,255,.08); z-index:100; }
+#pfill { height:100%; background:linear-gradient(90deg, var(--green), rgba(82,216,122,.3)); transition:width .4s var(--ease); }
+
+/* ── NAV ARROWS ── */
+.nav-arrow {
+  position:fixed; top:50%; z-index:100;
+  width:44px; height:44px; border-radius:50%;
+  border:1px solid var(--border-mid); background:rgba(8,10,12,.6);
+  backdrop-filter:blur(8px);
+  display:flex; align-items:center; justify-content:center;
+  cursor:none; transform:translateY(-50%);
+  transition:border-color .3s, background .3s, opacity .3s;
+  color:var(--ghost); font-size:16px;
+}
+.nav-arrow:hover { border-color:var(--green); background:rgba(82,216,122,.08); color:var(--green); }
+.nav-arrow.disabled { opacity:.2; pointer-events:none; }
+#prev { left:24px; }
+#next { right:24px; }
+
+/* ── SLIDE MENU ── */
+#menu-btn {
+  position:fixed; top:58px; right:20px; z-index:300;
+  width:36px; height:36px; border-radius:50%;
+  border:1px solid var(--border-mid); background:rgba(8,10,12,.7);
+  backdrop-filter:blur(8px);
+  display:flex; flex-direction:column; gap:4px;
+  align-items:center; justify-content:center;
+  cursor:none; transition:border-color .3s;
+}
+#menu-btn:hover { border-color:var(--green); }
+#menu-btn span { display:block; width:14px; height:1px; background:var(--ghost); transition:background .3s; }
+#menu-btn:hover span { background:var(--green); }
+
+#slide-menu {
+  position:fixed; top:0; right:0; bottom:0; width:280px;
+  background:rgba(8,10,12,.97); backdrop-filter:blur(20px);
+  border-left:1px solid var(--border);
+  z-index:199; overflow-y:auto;
+  transform:translateX(100%); transition:transform .4s var(--ease);
+  padding:72px 0 32px;
+}
+#slide-menu.open { transform:translateX(0); }
+.menu-item {
+  display:flex; gap:14px; align-items:center;
+  padding:12px 24px; cursor:none;
+  transition:background .2s;
+}
+.menu-item:hover, .menu-item.active { background:rgba(82,216,122,.06); }
+.menu-item.active .menu-num { color:var(--green); }
+.menu-num { font-family: var(--sans); font-size:11px; color:var(--ghost); width:28px; flex-shrink:0; letter-spacing:.06em; }
+.menu-title { font-family: var(--sans); font-size:13px; color:var(--dim); line-height:1.4; }
+.menu-item.active .menu-title { color:var(--white); }
+
+/* ── HOME LINK ── */
+#home-link {
+  position:fixed; top:24px; left:28px; z-index:200;
+  font-family: var(--sans);
+  font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--ghost); text-decoration:none;
+  border:1px solid var(--border-mid); padding:7px 14px; border-radius:2px;
+  background:rgba(8,10,12,.7); backdrop-filter:blur(8px);
+  transition:color .3s, border-color .3s;
+}
+#home-link:hover { color:var(--green); border-color:rgba(82,216,122,.4); }
+
+/* ── EMOTION ANIMATION (Slide 17) ── */
+.emotion-word {
+  font-family: var(--serif);
+  opacity:0;
+  transform: translateY(16px);
+  animation: emotionReveal .6s var(--ease) both;
+}
+@keyframes emotionReveal {
+  from { opacity:0; transform:translateY(16px) scale(.95); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+.emotion-glow {
+  animation: emotionReveal .6s var(--ease) both, emotionPulse 3s ease-in-out infinite;
+}
+@keyframes emotionPulse {
+  0%,100% { text-shadow: 0 0 0 transparent; }
+  50%      { text-shadow: 0 0 24px rgba(82,216,122,.25); }
+}
+
+/* KEYFRAMES */
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:none} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+/* MOBILE TOUCH HINT */
+#touch-hint {
+  position:fixed; bottom:48px; left:50%;
+  transform:translateX(-50%);
+  font-family: var(--sans);
+  font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--ghost); opacity:0;
+  animation: fadeIn 1s 2s both;
+}
+@media(pointer:coarse){ #touch-hint { opacity:1; } #cur { display:none; } body { cursor:auto; } }
+
+/* FULL SCREEN BUTTON */
+#fs-btn {
+  position:fixed; bottom:24px; right:28px; z-index:200;
+  width:32px; height:32px; border-radius:4px;
+  border:1px solid var(--border-mid); background:rgba(8,10,12,.7);
+  backdrop-filter:blur(8px); cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--ghost); font-size:12px;
+  transition:border-color .3s, color .3s;
+}
+#fs-btn:hover { border-color:rgba(82,216,122,.4); color:var(--green); }
+
+#pt-overlay {
+  position:fixed; inset:0; z-index:9999;
+  background:#080A0C; opacity:0; pointer-events:none;
+  transition:opacity .5s cubic-bezier(.65,0,.35,1);
+}
+#pt-overlay.leave { opacity:1; pointer-events:all; }
+#slides-topnav {
+  position:fixed; top:0; left:0; right:0; height:48px;
+  z-index:300; display:flex; align-items:center; gap:2px; padding:0 20px;
+  background:rgba(8,10,12,.92); backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.stnav-a {
+  font-family:var(--sans,'Inter',sans-serif);
+  font-size:10px; letter-spacing:.12em; text-transform:uppercase;
+  color:rgba(240,244,240,.4); text-decoration:none;
+  padding:5px 12px; border-radius:2px;
+  transition:color .2s, background .2s; cursor:none;
+}
+.stnav-a:hover { color:rgba(240,244,240,.9); background:rgba(255,255,255,.06); }
+.stnav-a.cur { color:var(--green,#52D87A); }
+.stnav-sep { width:1px; height:12px; background:rgba(255,255,255,.1); margin:0 4px; }
+.stnav-push { flex:1; }
+.stnav-resume {
+  font-family:var(--sans,'Inter',sans-serif);
+  font-size:10px; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--green,#52D87A); text-decoration:none;
+  border:1px solid rgba(82,216,122,.28); padding:5px 14px; border-radius:2px;
+  transition:background .2s;
+}
+.stnav-resume:hover { background:rgba(82,216,122,.08); }
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="pbar"><div id="pfill"></div></div>
+
+
+<div id="pt-overlay"></div>
+<div id="slides-topnav">
+  <a href="index.html" class="stnav-a" data-pt>← Home</a>
+  <div class="stnav-sep"></div>
+  <a href="pulse.html" class="stnav-a" data-pt>Pulse</a>
+  <a href="ackodrive.html" class="stnav-a" data-pt>AckoDrive</a>
+  <a href="ackodrive-slides.html" class="stnav-a cur">Slides</a>
+  <div class="stnav-push"></div>
+  <a href="media/Kishore_Kumar_Kannan_Resume.pdf" download class="stnav-resume">↓ Resume</a>
+</div>
+
+
+<button id="menu-btn" aria-label="Slides menu">
+  <span></span><span></span><span></span>
+</button>
+
+<button class="nav-arrow disabled" id="prev" aria-label="Previous slide">‹</button>
+<button class="nav-arrow" id="next" aria-label="Next slide">›</button>
+
+<div id="slide-num"><span id="cur-num">1</span> / <span class="total">44</span></div>
+
+<div id="slide-menu"></div>
+<div id="stage"></div>
+
+<div id="touch-hint">Swipe to navigate</div>
+
+<button id="fs-btn" title="Fullscreen">⛶</button>
+
+<script>
+// ═══════════════════════════════════════════
+// SLIDE DATA — 44 slides faithful to PDF
+// ═══════════════════════════════════════════
+const slides = [
+
+// 1 — Hello
+{
+  label: null,
+  render: () => `
+    <div class="s-inner" style="justify-content:flex-end;padding:80px;">
+      <div class="s-big" style="font-size:clamp(60px,10vw,140px);font-style:italic;color:var(--green);margin-bottom:28px;animation:fadeUp .8s var(--ease) .1s both;">hello!</div>
+      <p class="s-body" style="max-width:640px;font-size:clamp(16px,1.6vw,22px);animation:fadeUp .8s var(--ease) .3s both;">
+        I am a design leader with <em>24+ years of experience</em> leading design teams at different organizations including
+      </p>
+      <div class="logo-pills" style="margin-top:24px;animation:fadeUp .8s var(--ease) .5s both;">
+        <div class="logo-pill">🪟 Microsoft</div>
+        <div class="logo-pill" style="color:#E8001C;">⬡ Honeywell</div>
+        <div class="logo-pill">𝑖 indeed</div>
+        <div class="logo-pill" style="letter-spacing:.1em;">COMPASS</div>
+      </div>
+    </div>`
+},
+
+// 2 — Title slide: AckoDrive story
+{
+  label: "This is the Story of",
+  render: () => `
+    <div class="s-inner" style="justify-content:center;gap:20px;">
+      <div class="s-label">This is the Story of</div>
+      <div style="display:flex;flex-direction:column;gap:16px;max-width:820px;padding-top:60px;">
+        <p class="s-body" style="font-size:clamp(18px,2vw,28px);color:var(--dim);animation:fadeUp .8s var(--ease) .1s both;">How we repositioned</p>
+        <p class="s-body" style="font-size:clamp(18px,2vw,28px);color:var(--dim);animation:fadeUp .8s var(--ease) .2s both;">an online car marketplace into</p>
+        <div class="s-h1" style="font-size:clamp(32px,4.5vw,64px);animation:fadeUp .9s var(--ease) .3s both;">India's first <em>expert-led<br>vehicle ownership platform.</em></div>
+      </div>
+      <div style="position:absolute;right:80px;top:50%;transform:translateY(-50%);opacity:.06;pointer-events:none;">
+        <div style="font-family:var(--serif);font-size:clamp(80px,12vw,160px);font-weight:700;line-height:.85;color:var(--white);letter-spacing:-.04em;">ACKO<br>DRIVE</div>
+      </div>
+    </div>`
+},
+
+// 3 — My Role
+{
+  label: "My Role",
+  render: () => `
+    <div class="s-inner" style="justify-content:flex-end;">
+      <div class="s-label">My Role</div>
+      <div style="max-width:560px;">
+        <div class="s-h2" style="margin-bottom:20px;">Principal Product Designer</div>
+        <div class="s-divider"></div>
+        <p class="s-body" style="margin-bottom:12px;font-size:clamp(14px,1.3vw,18px);">Team of <strong>5 designers</strong></p>
+        <p class="s-body" style="margin-bottom:24px;font-size:clamp(13px,1.2vw,16px);color:var(--ghost);">(4 Product designers + 1 Content designer)</p>
+        <p class="s-body">My role is to set the direction, lead the research and design, strategic and executional alignment, people management and mentorship.</p>
+      </div>
+    </div>`
+},
+
+// 4 — What I will walkthrough
+{
+  label: "What I will walkthrough",
+  render: () => `
+    <div class="s-inner" style="justify-content:center;gap:0;padding-top:80px;">
+      <div class="s-label">What I will walkthrough</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;max-width:760px;margin-top:60px;">
+        <div style="animation:fadeUp .7s var(--ease) .2s both;">
+          <div style="font-family:var(--serif);font-size:clamp(28px,3vw,44px);font-style:italic;color:var(--green);margin-bottom:24px;">Zoom Out</div>
+          <div class="s-bullets">
+            <div class="s-bullet"><div class="s-bullet-dot"></div><div class="s-bullet-text">Problem discovery</div></div>
+            <div class="s-bullet"><div class="s-bullet-dot"></div><div class="s-bullet-text">Design Strategy</div></div>
+            <div class="s-bullet"><div class="s-bullet-dot"></div><div class="s-bullet-text">Repositioning</div></div>
+            <div class="s-bullet"><div class="s-bullet-dot"></div><div class="s-bullet-text">Full Journey</div></div>
+          </div>
+        </div>
+        <div style="animation:fadeUp .7s var(--ease) .4s both;">
+          <div style="font-family:var(--serif);font-size:clamp(28px,3vw,44px);font-style:italic;color:var(--green);margin-bottom:24px;">Zoom In</div>
+          <div class="s-bullets">
+            <div class="s-bullet"><div class="s-bullet-dot"></div><div class="s-bullet-text">Make and model page</div></div>
+            <div class="s-bullet"><div class="s-bullet-dot"></div><div class="s-bullet-text">Iterations</div></div>
+          </div>
+        </div>
+      </div>
+    </div>`
+},
+
+// 5 — Section break: Zoom Out
+{
+  label: null,
+  render: () => `
+    <div class="s-inner center">
+      <div style="animation:fadeUp .8s var(--ease) .1s both;">
+        <div style="font-family:var(--serif);font-size:clamp(56px,9vw,120px);font-style:italic;color:var(--green);line-height:1;margin-bottom:20px;">Zoom Out</div>
+        <div style="font-size:clamp(18px,2vw,26px);color:var(--dim);letter-spacing:.02em;">Context, Problem discovery &amp; Strategy</div>
+      </div>
+    </div>`
+},
+
+// 6 — Background & Context: two brands
+{
+  label: "Background & Context",
+  render: () => `
+    <div class="s-inner" style="justify-content:flex-end;gap:32px;">
+      <div class="s-label">Background &amp; Context</div>
+      <div class="s-cards cols2" style="margin-bottom:8px;">
+        <div class="s-card" style="border-top:2px solid #7B61FF;">
+          <div class="s-card-img">
+            <img src="media/slide-acko-insurance.jpg" alt="Acko Insurance" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+            <div class="s-card-img-fallback" style="display:none;">🛡️</div>
+          </div>
+          <div class="s-card-label" style="color:#7B61FF;">ACKO Insurance</div>
+          <div class="s-card-title">India's #1 insurance app</div>
+          <div class="s-card-body">Trusted by over <strong>8 crore users</strong></div>
+        </div>
+        <div class="s-card" style="border-top:2px solid var(--green);">
+          <div class="s-card-img">
+            <img src="media/slide-ackodrive-brand.jpg" alt="AckoDrive" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+            <div class="s-card-img-fallback" style="display:none;">🚗</div>
+          </div>
+          <div class="s-card-label">ACKO Drive</div>
+          <div class="s-card-title">India's premium Expert-led vehicle ownership platform</div>
+          <div class="s-card-body"><strong>Buy · Service · Sell</strong></div>
+        </div>
+      </div>
+    </div>`
+},
+
+// 7 — Background & Context: product screenshots
+{
+  label: "Background & Context",
+  render: () => `
+    <div class="s-inner" style="justify-content:flex-end;gap:20px;">
+      <div class="s-label">Background &amp; Context</div>
+      <div class="s-cards cols2">
+        <div class="s-card-img" style="border-radius:4px;aspect-ratio:16/10;border:1px solid var(--border);">
+          <img src="media/slide-drive-home.jpg" alt="AckoDrive Home" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+          <div class="s-card-img-fallback" style="display:none;aspect-ratio:unset;position:static;">🏠 AckoDrive Home · Add slide-drive-home.jpg</div>
+        </div>
+        <div class="s-card-img" style="border-radius:4px;aspect-ratio:16/10;border:1px solid var(--border);">
+          <img src="media/slide-drive-listing.jpg" alt="AckoDrive Listing" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+          <div class="s-card-img-fallback" style="display:none;aspect-ratio:unset;position:static;">📋 AckoDrive Listing · Add slide-drive-listing.jpg</div>
+        </div>
+      </div>
+    </div>`
+},
+
+// 8 — Background: stats
+{
+  label: "Background & Context",
+  render: () => `
+    <div class="s-inner" style="justify-content:center;gap:0;">
+      <div class="s-label">Background &amp; Context</div>
+      <div class="s-stats" style="border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-top:48px;">
+        <div class="s-stat" style="animation-delay:.1s"><div class="s-stat-num">8 Mn</div><div class="s-stat-label">Monthly Active Users</div></div>
+        <div class="s-stat" style="animation-delay:.2s"><div class="s-stat-num">1,400</div><div class="s-stat-label">Avg. Monthly Car Bookings</div></div>
+        <div class="s-stat" style="animation-delay:.3s"><div class="s-stat-num">600</div><div class="s-stat-label">Car Delivery per Month</div></div>
+      </div>
+    </div>`
+},
+
+// 9 — The New Direction: BUY SERVICE MAINTAIN SELL
+{
+  label: "The New Direction",
+  render: () => `
+    <div class="s-inner" style="justify-content:center;gap:32px;">
+      <div class="s-label">The New Direction</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:24px;margin-top:48px;animation:fadeUp .8s var(--ease) .2s both;width:100%;max-width:820px;">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;">
+          ${['BUY','SERVICE','MAINTAIN','SELL'].map(s=>`
+            <div style="border:1px solid var(--border);border-radius:3px;padding:20px;text-align:center;">
+              <div style="font-family:var(--serif);font-size:clamp(16px,2vw,26px);font-weight:600;color:var(--white);">${s}</div>
+            </div>`).join('')}
+        </div>
+        <div style="display:flex;gap:0;width:60%;position:relative;">
+          <div style="position:absolute;left:0;right:0;top:0;height:1px;background:var(--border);"></div>
+          <div style="position:absolute;left:25%;right:25%;top:0;height:32px;border-left:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border);border-radius:0 0 4px 4px;"></div>
+          <div style="width:100%;height:32px;"></div>
+        </div>
+        <div style="border:1px solid rgba(82,216,122,.3);border-radius:4px;padding:16px 32px;background:rgba(82,216,122,.05);">
+          <div style="font-family:var(--serif);font-size:clamp(18px,2vw,28px);font-weight:600;color:var(--green);">ACKO DRIVE</div>
+        </div>
+      </div>
+    </div>`
+},
+
+// 10 — The Leadership Brief
+{
+  label: "The Leadership Brief",
+  render: () => `
+    <div class="s-inner" style="justify-content:center;gap:28px;">
+      <div class="s-label">The Leadership Brief</div>
+      <div style="max-width:820px;margin-top:48px;">
+        <div class="s-bullets" style="gap:20px;">
+          ${[
+            ['Reposition AckoDrive from transactional to <em>influential</em>'],
+            ['Become the single platform for:<br><span style="color:var(--dim);font-size:.9em;">Discovery → Research → Buy → Service → Maintain → Sell → Exchange</span>'],
+            ['Move beyond discount-led positioning'],
+            ['Build early influence in the <em>"decision stage"</em>'],
+            ['Establish trust through <strong>Opinionated Reviews</strong> (hiring top auto journalists)']
+          ].map(([t],i)=>`
+            <div class="s-bullet" style="animation-delay:${.1+i*.1}s">
+              <div class="s-bullet-dot"></div>
+              <div class="s-bullet-text">${t}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`
+},
+
+// 11 — Why This Brief Came In
+{
+  label: "Why This Brief Came In",
+  render: () => `
+    <div class="s-inner" style="justify-content:center;gap:28px;">
+      <div class="s-label">Why This Brief Came In</div>
+      <div style="max-width:820px;margin-top:48px;">
+        <div class="s-bullets" style="gap:20px;">
+          ${[
+            '<strong>82%</strong> users landed on AckoDrive after already deciding their car model',
+            '<strong>70%+</strong> product page visits were from "model-specific queries" (post-decision behaviour)',
+            'Only <strong>8–11%</strong> users engaged with any discovery content',
+            '<strong>&lt;3%</strong> explored more than one model'
+          ].map((t,i)=>`
+            <div class="s-bullet" style="animation-delay:${.1+i*.12}s">
+              <div class="s-bullet-dot"></div>
+              <div class="s-bullet-text">${t}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`
+},
+
+// 12 — Business Goal ≠ User Goal
+{
+  label: null,
+  render: () => `
+    <div class="s-inner center">
+      <div style="animation:fadeUp .8s var(--ease) .1s both;">
+        <div class="s-h1" style="font-size:clamp(32px,5vw,72px);">Business Goal ≠ User Goal</div>
+      </div>
+    </div>`
+},
+
+// 13 — The Research: stats
+{
+  label: "The Research",
+  render: () => `
+    <div class="s-inner" style="justify-content:center;gap:40px;">
+      <div class="s-label">The Research</div>
+      <div style="max-width:700px;margin-top:40px;animation:fadeUp .8s var(--ease) .15s both;">
+        <div class="s-h2" style="margin-bottom:8px;">We started to look out for<br>what users really need</div>
+      </div>
+      <div class="s-stats" style="border:1px solid var(--border);border-radius:4px;overflow:hidden;max-width:700px;width:100%;">
+        <div class="s-stat" style="animation-delay:.2s"><div class="s-stat-num">18</div><div class="s-stat-label">Interviews</div></div>
+        <div class="s-stat" style="animation-delay:.3s"><div class="s-stat-num">23</div><div class="s-stat-label">Call Shadowing</div></div>
+        <div class="s-stat" style="animation-delay:.4s"><div class="s-stat-num">5</div><div class="s-stat-label">Showroom Visits</div></div>
+      </div>
+    </div>`
+},
+
+// 14 — Car Buyer Persona
+{
+  label: "The Car Buyer Persona",
+  render: () => `
+    <div class="s-inner" style="justify-content:flex-end;gap:24px;">
+      <div class="s-label">The Car Buyer Persona</div>
+      <div class="s-cards cols4" style="margin-top:16px;">
+        ${[
+          {budget:'Budget ₹5–10 Lakhs',name:'First Time car Buyers',img:'slide-persona-first.jpg',emoji:'🎉',pri:'Cost-effectiveness, fuel efficiency, low long-term maintenance'},
+          {budget:'Budget ₹10–20 Lakh',name:'Value-Driven Family Buyers',img:'slide-persona-family.jpg',emoji:'👨‍👩‍👦',pri:'Space, safety features, reliability, family comfort.'},
+          {budget:'Budget: INR 20–35 Lakh',name:'Performance & Premium Enthusiasts',img:'slide-persona-perf.jpg',emoji:'🏎️',pri:'High-end features, advanced tech, brand reputation, customization.'},
+          {budget:'No budget constraints',name:'Luxury car buyers',img:'slide-persona-luxury.jpg',emoji:'💎',pri:'In-car tech, Brand value, Comfort'}
+        ].map(p=>`
+          <div class="persona-card">
+            <div class="persona-img">
+              <img src="media/${p.img}" alt="${p.name}" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+              <div class="persona-img-fallback" style="display:none;">${p.emoji}</div>
+            </div>
+            <div class="persona-body">
+              <div class="persona-budget">${p.budget}</div>
+              <div class="persona-name">${p.name}</div>
+              <div class="persona-pri-label">PRIORITIES</div>
+              <div class="persona-pri">${p.pri}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`
+},
+
+// 15 — The Psychology of Car Ownership (section break)
+{
+  label: null,
+  render: () => `
+    <div class="s-inner center">
+      <div class="s-big" style="font-style:italic;color:var(--green);font-size:clamp(36px,6vw,80px);animation:fadeUp .8s var(--ease) .1s both;">The Psychology of Car Ownership</div>
+    </div>`
+},
+
+// 16 — Car Buying is Not Rational
+{
+  label: "Car Buying is Not Rational",
+  render: () => `
+    <div class="s-inner split">
+      <div class="s-left">
+        <div class="s-label" style="position:static;margin-bottom:24px;">Car Buying is Not Rational</div>
+        <div class="s-h2" style="font-size:clamp(22px,2.5vw,36px);margin-bottom:20px;">Six dimensions of the buying decision</div>
+        <div class="s-bullets" style="gap:12px;">
+          ${['Cognitive','Emotional','Visceral','Social','Sentimental','Cultural'].map((d,i)=>`
+            <div class="s-bullet" style="animation-delay:${.1+i*.07}s">
+              <div class="s-bullet-dot"></div>
+              <div class="s-bullet-text" style="font-size:clamp(14px,1.3vw,18px);">${d}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="s-right media">
+        <img src="media/slide-psychology.jpg" alt="Car buying psychology" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+        <div class="s-media-fallback"><div class="s-media-fallback-icon">🧠</div><div class="s-media-fallback-label">Add slide-psychology.jpg to /media/</div></div>
+      </div>
+    </div>`
+},
+
+// 17 — Emotional rollercoaster
+{
+  label: null,
+  render: () => `
+    <div class="s-inner center" style="gap:16px;">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0;">
+        <p style="font-family:var(--serif);font-size:clamp(20px,2.5vw,36px);color:var(--white);margin-bottom:36px;font-weight:600;animation:fadeUp .6s var(--ease) .1s both;">Car ownership is a rollercoaster of emotions.</p>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:center;width:100%;max-width:500px;">
+          ${[
+            {w:'Status symbol', delay:.3, size:'clamp(20px,2.2vw,32px)', op:'.9', glow:false},
+            {w:'Pride',          delay:.55, size:'clamp(24px,2.8vw,40px)', op:'1',  glow:false},
+            {w:'Validation',     delay:.8,  size:'clamp(18px,2vw,28px)',   op:'.75',glow:false},
+            {w:'Happiness',      delay:1.05,size:'clamp(26px,3vw,44px)',   op:'1',  glow:true},
+            {w:'Anxiety',        delay:1.4, size:'clamp(16px,1.7vw,24px)', op:'.6', glow:false},
+            {w:'Trust',          delay:1.65,size:'clamp(18px,2vw,28px)',   op:'.7', glow:false},
+            {w:'Confusion',      delay:1.9, size:'clamp(14px,1.5vw,20px)', op:'.5', glow:false},
+            {w:'Freedom',        delay:2.2, size:'clamp(22px,2.5vw,36px)', op:'.85',glow:true},
+          ].map(e=>`
+            <div class="${e.glow?'emotion-glow':'emotion-word'}"
+              style="font-family:var(--serif);font-size:${e.size};color:${e.glow?'var(--green)':'rgba(240,244,240,'+e.op+')'};animation-delay:${e.delay}s;line-height:1.3;">
+              ${e.w}
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`
+},
+
+// 18 — Car Buying stages
+{
+  label: "Car Buying stages",
+  render: () => `
+    <div class="s-inner" style="justify-content:center;gap:28px;">
+      <div class="s-label">Car Buying stages</div>
+      <div style="width:100%;max-width:1000px;margin-top:36px;">
+        <div class="journey-rail">
+          ${[
+            {name:'Stage 1',title:'Trigger',items:['Life events — marriage, child, career'],active:false},
+            {name:'Stage 2',title:'Awareness',items:['Family, friends & on-road presence','Basic filters & must-have features'],active:false},
+            {name:'Stage 3',title:'Consideration',items:['YouTube','Dealers','Shortlisting cars'],bold:['Influencer reviews','Expert reviews'],active:false},
+            {name:'Stage 4',title:'Decision',items:['Carwale · Cardhekho','Shortlisting make, model & variant','Value for money','On-road prices'],active:false},
+            {name:'Stage 5',title:'Buy',items:['Offers, Availability & Booking','Booking the car','Finance & Insurance'],active:true,badge:'We were positioned here'}
+          ].map(s=>`
+            <div class="j-step ${s.active?'active':''}">
+              <div class="j-step-name">${s.name}</div>
+              <div class="j-step-title">${s.title}</div>
+              ${(s.items||[]).map(i=>`<div class="j-item">${i}</div>`).join('')}
+              ${(s.bold||[]).map(i=>`<div class="j-item bold">${i}</div>`).join('')}
+              ${s.badge?`<div class="j-badge">${s.badge}</div>`:''}
+            </div>`).join('')}
+        </div>
+        <div style="margin-top:16px;display:flex;justify-content:flex-start;">
+          <div style="font-size:clamp(20px,3vw,40px);color:var(--green);opacity:.6;animation:fadeUp .5s var(--ease) .5s both;">←</div>
+        </div>
+      </div>
+    </div>`
+},
+
+// 19 — Too many advices
+{
+  label: null,
+  render: () => `
+    <div class="s-inner split">
+      <div class="s-left">
+        <div class="s-h2" style="font-size:clamp(28px,3.5vw,52px);margin-bottom:0;">Too many advices</div>
+      </div>
+      <div class="s-right media">
+        <img src="media/slide-too-many.jpg" alt="Too many advices" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+        <div class="s-media-fallback"><div class="s-media-fallback-icon">📱</div><div class="s-media-fallback-label">Add slide-too-many.jpg to /media/</div></div>
+      </div>
+    </div>`
+},
+
+// 20 — Too many to handle
+{
+  label: null,
+  render: () => `
+    <div class="s-inner split">
+      <div class="s-left" style="gap:16px;">
+        <div class="s-h3" style="margin-bottom:0;">Too many to handle and process</div>
+        <p class="s-body">endless questions, opinions, advices, quotations</p>
+      </div>
+      <div class="s-right media">
+        <img src="media/slide-too-many.jpg" alt="Information overload" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+        <div class="s-media-fallback"><div class="s-media-fallback-icon">😵</div><div class="s-media-fallback-label">Add slide-too-many.jpg to /media/</div></div>
+      </div>
+    </div>`
+},
+
+// 21 — Throughout the ownership cycle
+{
+  label: null,
+  render: () => `
+    <div class="s-inner split">
+      <div class="s-left" style="gap:16px;">
+        <div class="s-h3">Not just buying car,</div>
+        <div class="s-h3">Throughout the car ownership cycle, there are</div>
+        <div class="s-h2" style="color:var(--white);">Too many to handle and process</div>
+        <div class="s-bullets" style="margin-top:8px;gap:10px;">
+          ${['endless questions','opinions, advices','quotations'].map((t,i)=>`
+            <div class="s-bullet" style="animation-delay:${.2+i*.08}s">
+              <div class="s-bullet-dot"></div>
+              <div class="s-bullet-text">${t}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="s-right" style="padding:48px;justify-content:center;flex-wrap:wrap;gap:20px;position:relative;">
+        <img src="media/slide-confused-user.jpg" alt="Confused user" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;" onerror="this.style.display='none';">
+        <div style="position:relative;z-index:1;display:flex;flex-direction:column;gap:14px;align-items:flex-end;">
+          ${['Why should I even pay challans','What car to buy','New vs Used?','Cost of maintenance?','Whats the real mileage','How do I trust the mechanic'].map((q,i)=>`
+            <div style="font-family:var(--serif);font-size:clamp(13px,1.2vw,18px);color:var(--dim);text-align:right;opacity:${1-i*.1};animation:fadeUp .5s var(--ease) ${.1+i*.1}s both;">${q}</div>`).join('')}
+        </div>
+      </div>
+    </div>`
+},
+
+// 22 — The reframed statement
+{
+  label: "The reframed statement",
+  render: () => `
+    <div class="s-inner" style="justify-content:center;gap:24px;">
+      <div class="s-label">The reframed statement</div>
+      <div style="max-width:820px;margin-top:40px;animation:fadeUp .9s var(--ease) .2s both;">
+        <div class="s-h1" style="font-size:clamp(28px,4.5vw,64px);line-height:1.15;">How might we help Indians make <em>confident car decisions?</em></div>
+      </div>
+    </div>`
+},
+
+// 23 — The Big Idea
+{
+  label: "The Big Idea",
+  render: () => `
+    <div class="s-inner" style="justify-content:center;gap:24px;">
+      <div class="s-label">The Big Idea</div>
+      <div style="max-width:820px;margin-top:40px;animation:fadeUp .9s var(--ease) .2s both;">
+        <div class="s-h1" style="font-size:clamp(22px,3.5vw,52px);line-height:1.3;font-weight:300;color:var(--dim);">How about users leaving all the questions, anxiety, hassles of all end to end car ownership to<br><em>one single trusted platform?</em></div>
+      </div>
+    </div>`
+},
+
+// 24 — Our New Position
+{
+  label: "Our New Position",
+  render: () => `
+    <div class="s-inner center" style="gap:28px;">
+      <div style="animation:fadeUp .8s var(--ease) .1s both;max-width:700px;">
+        <div class="s-label" style="position:static;margin-bottom:20px;justify-content:center;font-size:clamp(18px,1.8vw,24px);">Our New Position</div>
+        <div class="s-h1" style="font-size:clamp(32px,5vw,72px);text-align:center;font-weight:600;">India's premium<br>Expert-led Vehicle Ownership<br>Platform</div>
+      </div>
+      <div style="display:flex;gap:0;border:1px solid var(--border-mid);border-radius:3px;overflow:hidden;margin-top:8px;animation:fadeUp .8s var(--ease) .4s both;">
+        ${['Research','Buy','Service','Maintain','Sell/Exchange'].map((s,i)=>`
+          <div style="padding:16px 26px;border-right:1px solid var(--border);font-family:var(--sans);font-size:clamp(14px,1.3vw,17px);font-weight:500;color:var(--dim);${i===4?'border-right:none;':''}">${s}</div>`).join('')}
+      </div>
+    </div>`
+},
+
+// 25 — Guiding Design Principles
+{
+  label: "Guiding Design Principles",
+  render: () => `
+    <div class="s-inner" style="justify-content:center;gap:28px;">
+      <div class="s-label">Guiding Design Principles</div>
+      <div style="max-width:820px;margin-top:48px;">
+        <div class="s-bullets" style="gap:20px;">
+          ${[
+            ['Expert-First, Always'],
+            ['Cognitive Simplicity Over Feature Richness'],
+            ['Guidance, Not Salesmanship'],
+            ['Opinionated and practical reviews'],
+            ['Rooted in Indian Reality']
+          ].map(([t],i)=>`
+            <div class="s-bullet" style="animation-delay:${.1+i*.1}s">
+              <div class="s-bullet-dot"></div>
+              <div class="s-bullet-text" style="font-size:clamp(16px,1.6vw,24px);">${t}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`
+},
+
+// 26 — The Shift
+{
+  label: "The Shift",
+  render: () => `
+    <div class="s-inner" style="justify-content:center;gap:36px;">
+      <div class="s-label">The Shift</div>
+      <div style="width:100%;max-width:800px;margin-top:40px;">
+        <div class="shift-wrap" style="animation:fadeUp .8s var(--ease) .2s both;">
+          <div class="shift-box">
+            <div class="shift-lbl">Where we were</div>
+            <div class="shift-title">TRANSACTION DESTINATION</div>
+          </div>
+          <div class="shift-arrow">→</div>
+          <div class="shift-box to">
+            <div class="shift-lbl">Where we needed to be</div>
+            <div class="shift-title">RESEARCH DESTINATION</div>
+          </div>
+        </div>
+        <div style="margin-top:32px;text-align:center;animation:fadeUp .8s var(--ease) .5s both;">
+          <div class="s-h3" style="color:var(--dim);">How do we do that?</div>
+        </div>
+      </div>
+    </div>`
+},
+
+// 27 — Our GTM Plan (section break)
+{
+  label: null,
+  render: () => `
+    <div class="s-inner center">
+      <div class="s-big" style="font-style:italic;color:var(--green);animation:fadeUp .8s var(--ease) .1s both;">Our GTM plan</div>
+    </div>`
+},
+
+// 28 — Car portfolio in Acko app
+{
+  label: "Creating a car portfolio in Acko app",
+  render: () => `
+    <div class="s-inner split">
+      <div class="s-left" style="gap:20px;">
+        <div class="s-label" style="position:static;">Creating a car portfolio in Acko app</div>
+        <div class="s-h3">Idea is to target our existing customers in ACKO app to introduce ACKO Drive.</div>
+      </div>
+      <div class="s-right media">
+        <img src="media/slide-car-portfolio.jpg" alt="Car portfolio in Acko app" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+        <div class="s-media-fallback"><div class="s-media-fallback-icon">📱</div><div class="s-media-fallback-label">Add slide-car-portfolio.jpg to /media/</div></div>
+      </div>
+    </div>`
+},
+
+// 29 — Introduce our expert team
+{
+  label: "Car",
+  render: () => `
+    <div class="s-inner split">
+      <div class="s-left" style="gap:20px;">
+        <div class="s-label" style="position:static;">GTM: Expert Onboarding</div>
+        <div class="s-h3">Introduce our expert team</div>
+        <p class="s-body">Whenever users onboard to AckoDrive through Acko or other channels, we will show an onboarding experience of how we have an expert team to assist in all the car touch points.</p>
+      </div>
+      <div class="s-right media">
+        <img src="media/slide-expert-team.jpg" alt="Expert team intro" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+        <div class="s-media-fallback"><div class="s-media-fallback-icon">🤝</div><div class="s-media-fallback-label">Add slide-expert-team.jpg to /media/</div></div>
+      </div>
+    </div>`
+},
+
+// 30 — Expert Led Vehicle Ownership Account
+{
+  label: null,
+  render: () => `
+    <div class="s-inner split">
+      <div class="s-left" style="gap:20px;">
+        <div class="s-h2" style="font-size:clamp(20px,2.5vw,36px);font-weight:600;">EXPERT LED VEHICLE OWNERSHIP ACCOUNT</div>
+        <div class="s-divider"></div>
+        <p class="s-body">A premium auto ownership account that offers our premium opinionated expert led content and AI powered features</p>
+      </div>
+      <div class="s-right media">
+        <img src="media/slide-ownership-account.jpg" alt="Ownership account" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+        <div class="s-media-fallback"><div class="s-media-fallback-icon">🏆</div><div class="s-media-fallback-label">Add slide-ownership-account.jpg to /media/</div></div>
+      </div>
+    </div>`
+},
+
+// 31 — Buying Flow 1
+{
+  label: "Buying Flow",
+  render: () => `
+    <div class="s-inner split">
+      <div class="s-left" style="gap:20px;">
+        <div class="s-label" style="position:static;">Buying Flow</div>
+        <div class="s-h3">Post users create their 'AckoDrive Account'</div>
+        <p class="s-body">How will they use our tools and expert guidance to decide their car and complete the booking.</p>
+      </div>
+      <div class="s-right media">
+        <img src="media/slide-buying-flow-1.jpg" alt="Buying flow screen 1" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+        <div class="s-media-fallback"><div class="s-media-fallback-icon">🛒</div><div class="s-media-fallback-label">Add slide-buying-flow-1.jpg to /media/</div></div>
+      </div>
+    </div>`
+},
+
+// 32 — Buying Flow 2
+{
+  label: "Buying Flow",
+  render: () => `
+    <div class="s-inner split">
+      <div class="s-left" style="gap:20px;">
+        <div class="s-label" style="position:static;">Buying Flow</div>
+        <div class="s-h3">Explore, save, and buy — anytime</div>
+        <p class="s-body">Post users create their 'AckoDrive Account' how will they use our tools and expert guidance to decide their car and complete the booking.</p>
+      </div>
+      <div class="s-right media">
+        <img src="media/slide-buying-flow-2.jpg" alt="Buying flow screen 2" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+        <div class="s-media-fallback"><div class="s-media-fallback-icon">📲</div><div class="s-media-fallback-label">Add slide-buying-flow-2.jpg to /media/</div></div>
+      </div>
+    </div>`
+},
+
+// 33 — Section break: Zoom In
+{
+  label: null,
+  render: () => `
+    <div class="s-inner center" style="gap:16px;">
+      <div style="animation:fadeUp .8s var(--ease) .1s both;">
+        <div style="font-family:var(--serif);font-size:clamp(56px,9vw,120px);font-style:italic;color:var(--green);line-height:1;margin-bottom:16px;">Zoom In</div>
+        <div style="font-size:clamp(16px,2vw,22px);color:var(--dim);letter-spacing:.04em;text-transform:uppercase;">CAR MAKE AND MODEL PAGE DESIGN</div>
+      </div>
+    </div>`
+},
+
+// 34 — MM Page Hypothesis
+{
+  label: "MM Page Hypothesis",
+  render: () => `
+    <div class="s-inner" style="justify-content:center;gap:28px;">
+      <div class="s-label">MM Page Hypothesis</div>
+      <div style="max-width:820px;margin-top:48px;display:flex;flex-direction:column;gap:24px;">
+        <p class="s-body" style="font-size:clamp(15px,1.5vw,20px);animation:fadeUp .8s var(--ease) .2s both;">As car buying is a high value transaction, <strong>90% of the users who land have research motive</strong> and less likely to book, we want to make the Make and model page (MM) cater to research friendly aim — <em>Lead generation</em> (creating account) rather Conversion.</p>
+        <p class="s-body" style="font-size:clamp(15px,1.5vw,20px);animation:fadeUp .8s var(--ease) .4s both;">Also move away from price centric and play around the <em>expert positioning</em></p>
+      </div>
+    </div>`
+},
+
+// 35 — Iteration 01
+{
+  label: "Iteration 01",
+  render: () => `
+    <div class="s-inner split">
+      <div class="s-left" style="gap:16px;">
+        <div class="s-label" style="position:static;">Iteration 01</div>
+        <div class="s-h3">Visual browsing experience</div>
+        <div class="s-divider"></div>
+        <p class="s-body">As the car buying experience is more of visual, look and feel, keep the visual experiences focussed on the first fold following with expert rating, reviews and showroom-like experiences.</p>
+      </div>
+      <div class="s-right media">
+        <img src="media/slide-iter-01.jpg" alt="Iteration 01" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+        <div class="s-media-fallback"><div class="s-media-fallback-icon">🎬</div><div class="s-media-fallback-label">Add slide-iter-01.jpg to /media/</div></div>
+      </div>
+    </div>`
+},
+
+// 36 — Iteration 02
+{
+  label: "Iteration 02",
+  render: () => `
+    <div class="s-inner split">
+      <div class="s-left" style="gap:16px;">
+        <div class="s-label" style="position:static;">Iteration 02</div>
+        <div class="s-h3">SEO Pages</div>
+        <div class="s-divider"></div>
+        <p class="s-body">Make the browsing experience seamless like watching insta reel as people just glance through</p>
+      </div>
+      <div class="s-right media">
+        <img src="media/slide-iter-02.jpg" alt="Iteration 02" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+        <div class="s-media-fallback"><div class="s-media-fallback-icon">📱</div><div class="s-media-fallback-label">Add slide-iter-02.jpg to /media/</div></div>
+      </div>
+    </div>`
+},
+
+// 37 — Iteration 03
+{
+  label: "Iteration 03",
+  render: () => `
+    <div class="s-inner split">
+      <div class="s-left" style="gap:16px;">
+        <div class="s-label" style="position:static;">Iteration 03</div>
+        <div class="s-h3">Card Stack — All in first fold</div>
+        <div class="s-divider"></div>
+        <p class="s-body">Keep all the important information first.</p>
+      </div>
+      <div class="s-right media">
+        <img src="media/slide-iter-03.jpg" alt="Iteration 03" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+        <div class="s-media-fallback"><div class="s-media-fallback-icon">🃏</div><div class="s-media-fallback-label">Add slide-iter-03.jpg to /media/</div></div>
+      </div>
+    </div>`
+},
+
+// 38 — Iteration 04
+{
+  label: "Iteration 04",
+  render: () => `
+    <div class="s-inner split">
+      <div class="s-left" style="gap:16px;">
+        <div class="s-label" style="position:static;">Iteration 04</div>
+        <div class="s-h3">Simplified further...</div>
+        <div class="s-divider"></div>
+        <p class="s-body">We removed the card stack as it needs a minute interaction and we need it to be like a <em>mindless scroll</em> without any friction.</p>
+      </div>
+      <div class="s-right media">
+        <img src="media/slide-iter-04.jpg" alt="Iteration 04" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+        <div class="s-media-fallback"><div class="s-media-fallback-icon">✨</div><div class="s-media-fallback-label">Add slide-iter-04.jpg to /media/</div></div>
+      </div>
+    </div>`
+},
+
+// 39 — Iteration 05
+{
+  label: "Iteration 05",
+  render: () => `
+    <div class="s-inner split">
+      <div class="s-left" style="gap:16px;">
+        <div class="s-label" style="position:static;">Iteration 05</div>
+        <div class="s-h3">Simplified Navigation</div>
+        <div class="s-divider"></div>
+        <p class="s-body">Ease out the browsing and information consumption with less friction — interaction.</p>
+      </div>
+      <div class="s-right media">
+        <img src="media/slide-iter-05.jpg" alt="Iteration 05" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+        <div class="s-media-fallback"><div class="s-media-fallback-icon">🏆</div><div class="s-media-fallback-label">Add slide-iter-05.jpg to /media/</div></div>
+      </div>
+    </div>`
+},
+
+// 40 — Current Status and Impact
+{
+  label: "Current Status and impact",
+  render: () => `
+    <div class="s-inner" style="justify-content:center;gap:36px;">
+      <div class="s-label">Current Status and impact</div>
+      <div style="max-width:700px;margin-top:32px;display:flex;flex-direction:column;gap:20px;">
+        <p class="s-body" style="font-size:clamp(15px,1.5vw,19px);animation:fadeUp .8s var(--ease) .2s both;">Currently the Acko Drive was launched with an MVP version, to experiment.</p>
+        <div style="border:1px solid rgba(82,216,122,.2);border-radius:4px;padding:32px 36px;background:rgba(82,216,122,.04);animation:fadeUp .8s var(--ease) .4s both;">
+          <div style="font-family:var(--serif);font-size:clamp(36px,5vw,72px);font-weight:600;color:var(--green);line-height:1;margin-bottom:12px;">+50%</div>
+          <p class="s-body">The surge in the lead generation is close to <strong>630 per month</strong>, which was <strong>50% more</strong> than pre-revamp (without SEM).</p>
+        </div>
+      </div>
+    </div>`
+},
+
+// 41 — Service and selling experiences
+{
+  label: "Service and selling experiences",
+  render: () => `
+    <div class="s-inner split">
+      <div class="s-left" style="gap:20px;">
+        <div class="s-label" style="position:static;">Service and selling experiences</div>
+        <div class="s-h3">We also revamped Car service and Car exchange workflows.</div>
+      </div>
+      <div class="s-right media">
+        <img src="media/slide-service-sell.jpg" alt="Service and selling" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+        <div class="s-media-fallback"><div class="s-media-fallback-icon">🔧</div><div class="s-media-fallback-label">Add slide-service-sell.jpg to /media/</div></div>
+      </div>
+    </div>`
+},
+
+// 42 — My Contribution
+{
+  label: "My Contribution",
+  render: () => `
+    <div class="s-inner" style="justify-content:center;gap:28px;">
+      <div class="s-label">My Contribution</div>
+      <div style="max-width:820px;margin-top:40px;">
+        <div class="s-bullets" style="gap:18px;">
+          ${[
+            'Leading the design team, running the design workshops, navigating through the ambiguity, keeping the design spirit high, conceptualising different ideas, presenting them to leadership, working through the feedback and delivering high quality and faster churn of design concepts.',
+            'Cross stakeholder alignment — Content leadership, SEO, Marketing, etc.',
+            'Delivering other experiences while prioritizing the revamp.',
+            'Fostering <strong>AI first ideas</strong>. Comparison videos, AI avatar explanation, Chatbot experiences.'
+          ].map((t,i)=>`
+            <div class="s-bullet" style="animation-delay:${.1+i*.12}s">
+              <div style="font-family:var(--serif);font-size:clamp(16px,1.5vw,22px);font-weight:600;color:var(--green);flex-shrink:0;width:28px;margin-top:2px;">${i+1}</div>
+              <div class="s-bullet-text">${t}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`
+},
+
+// 43 — Collaborative Design
+{
+  label: "Collaborative Design",
+  render: () => `
+    <div class="s-inner" style="justify-content:flex-end;gap:24px;">
+      <div class="s-label">Collaborative Design</div>
+      <div class="s-bullets" style="margin-bottom:20px;max-width:700px;gap:14px;">
+        <div class="s-bullet" style="animation-delay:.1s"><div class="s-bullet-dot"></div><div class="s-bullet-text">Conducted a <strong>3-day design-a-thon</strong> for generating fresh ideas for all Buy, Sell and Service experiences</div></div>
+        <div class="s-bullet" style="animation-delay:.2s"><div class="s-bullet-dot"></div><div class="s-bullet-text">Worked with engineers in <strong>Ackathon</strong> to build the AI generation ideas.</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border-radius:4px;overflow:hidden;">
+        ${['slide-collab-1.jpg','slide-collab-2.jpg','slide-collab-3.jpg','slide-collab-4.jpg'].map((f,i)=>`
+          <div style="aspect-ratio:4/3;background:var(--surface);border-radius:2px;overflow:hidden;position:relative;">
+            <img src="media/${f}" alt="Collaborative design ${i+1}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+            <div style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:24px;opacity:.15;">📸</div>
+          </div>`).join('')}
+      </div>
+    </div>`
+},
+
+// 44 — Thank You
+{
+  label: null,
+  render: () => `
+    <div class="s-inner center" style="gap:28px;">
+      <div style="animation:fadeUp .8s var(--ease) .1s both;display:flex;flex-direction:column;align-items:center;gap:24px;">
+        <div class="s-big" style="font-style:italic;color:var(--green);font-size:clamp(56px,10vw,130px);">Thank You</div>
+        <div class="s-divider" style="margin:0;"></div>
+        <div style="font-size:clamp(13px,1.2vw,17px);color:var(--ghost);letter-spacing:.08em;text-align:center;">AckoDrive · Positioning Case Study<br>Kishore Kumar Kannan · Principal Product Designer</div>
+        <a href="index.html" data-pt style="margin-top:16px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);text-decoration:none;border:1px solid rgba(82,216,122,.3);padding:10px 24px;border-radius:2px;transition:background .3s;" onmouseenter="this.style.background='rgba(82,216,122,.08)'" onmouseleave="this.style.background='transparent'">← Back to Portfolio</a>
+      </div>
+    </div>`
+}
+
+];
+
+// ═══════════════════════════════════════
+// SLIDE MENU BUILD
+// ═══════════════════════════════════════
+const menuTitles = [
+  'Hello','The Story of AckoDrive','My Role','What I Will Walkthrough','Zoom Out',
+  'Background & Context','Background: Product','Background: Stats','The New Direction',
+  'The Leadership Brief','Why This Brief Came In','Business Goal ≠ User Goal',
+  'The Research','Car Buyer Persona','Psychology of Car Ownership',
+  'Car Buying Is Not Rational','Emotional Rollercoaster','Car Buying Stages',
+  'Too Many Advices','Too Many To Handle','Throughout Ownership','The Reframed Statement',
+  'The Big Idea','Our New Position','Guiding Design Principles','The Shift',
+  'Our GTM Plan','Car Portfolio in Acko','Expert Team Intro','Ownership Account',
+  'Buying Flow 1','Buying Flow 2','Zoom In: MM Page','MM Page Hypothesis',
+  'Iteration 01: Visual','Iteration 02: SEO','Iteration 03: Cards',
+  'Iteration 04: Simplified','Iteration 05: Navigation',
+  'Impact & Status','Service & Selling','My Contribution','Collaborative Design','Thank You'
+];
+
+const menu = document.getElementById('slide-menu');
+menuTitles.forEach((t,i) => {
+  const d = document.createElement('div');
+  d.className = 'menu-item' + (i===0?' active':'');
+  d.innerHTML = `<div class="menu-num">${String(i+1).padStart(2,'0')}</div><div class="menu-title">${t}</div>`;
+  d.addEventListener('click',()=>{ goTo(i); toggleMenu(false); });
+  menu.appendChild(d);
+});
+
+// ═══════════════════════════════════════
+// RENDER ALL SLIDES INTO STAGE
+// ═══════════════════════════════════════
+const stage = document.getElementById('stage');
+const rendered = slides.map((s,i) => {
+  const el = document.createElement('div');
+  el.className = 'slide' + (i===0?' active':'');
+  el.innerHTML = s.render();
+  stage.appendChild(el);
+  return el;
+});
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+let cur_i = 0;
+const total = slides.length;
+const curNum = document.getElementById('cur-num');
+const pfill = document.getElementById('pfill');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const menuItems = menu.querySelectorAll('.menu-item');
+
+function goTo(n) {
+  if(n<0||n>=total) return;
+  rendered[cur_i].classList.remove('active');
+  rendered[cur_i].classList.add('exit');
+  setTimeout(()=>rendered[cur_i].classList.remove('exit'), 450);
+  cur_i = n;
+  rendered[cur_i].classList.add('active');
+  curNum.textContent = cur_i+1;
+  pfill.style.width = ((cur_i+1)/total*100)+'%';
+  prevBtn.classList.toggle('disabled', cur_i===0);
+  nextBtn.classList.toggle('disabled', cur_i===total-1);
+  menuItems.forEach((m,i)=>m.classList.toggle('active',i===cur_i));
+}
+function next(){ goTo(cur_i+1); }
+function prev(){ goTo(cur_i-1); }
+
+prevBtn.addEventListener('click', prev);
+nextBtn.addEventListener('click', next);
+
+document.addEventListener('keydown', e => {
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' ') { e.preventDefault(); next(); }
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') { e.preventDefault(); prev(); }
+  if(e.key==='Escape') toggleMenu(false);
+  if(e.key==='f'||e.key==='F') toggleFS();
+});
+
+// Touch swipe
+let tx=0;
+document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{
+  const d=e.changedTouches[0].clientX-tx;
+  if(Math.abs(d)>50){ d<0?next():prev(); }
+},{passive:true});
+
+// Wheel
+let wt=0;
+document.addEventListener('wheel',e=>{
+  const now=Date.now();
+  if(now-wt<600) return;
+  wt=now;
+  e.deltaY>0?next():prev();
+},{passive:true});
+
+// ═══════════════════════════════════════
+// MENU TOGGLE
+// ═══════════════════════════════════════
+let menuOpen=false;
+function toggleMenu(v){
+  menuOpen= v!==undefined?v:!menuOpen;
+  document.getElementById('slide-menu').classList.toggle('open',menuOpen);
+}
+document.getElementById('menu-btn').addEventListener('click',()=>toggleMenu());
+
+// ═══════════════════════════════════════
+// FULLSCREEN
+// ═══════════════════════════════════════
+function toggleFS(){
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+  else document.exitFullscreen();
+}
+document.getElementById('fs-btn').addEventListener('click', toggleFS);
+
+// ═══════════════════════════════════════
+
+// PAGE TRANSITIONS
+(function(){
+  var ov = document.getElementById('pt-overlay');
+  document.querySelectorAll('[data-pt]').forEach(function(el){
+    el.addEventListener('click', function(e){
+      var href = el.getAttribute('href');
+      if (!href || href.charAt(0)==='#') return;
+      e.preventDefault();
+      ov.classList.add('leave');
+      setTimeout(function(){ window.location.href=href; }, 480);
+    });
+  });
+  window.addEventListener('pageshow', function(){ ov.classList.remove('leave'); });
+})();
+
+// CURSOR
+// ═══════════════════════════════════════
+const curEl = document.getElementById('cur');
+let cx=0,cy=0;
+document.addEventListener('mousemove',e=>{
+  cx=e.clientX; cy=e.clientY;
+  curEl.style.left=cx+'px'; curEl.style.top=cy+'px';
+});
+document.querySelectorAll('.nav-arrow,.menu-item,#menu-btn,#home-link,#fs-btn,a').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));
+});
+
+// Init progress
+pfill.style.width=(1/total*100)+'%';
+</script>
+</body>
+</html>
