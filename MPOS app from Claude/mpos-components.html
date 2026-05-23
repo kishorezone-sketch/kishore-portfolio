@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MPOS Component Reference</title>
+    <link rel="stylesheet" href="./design-system.css" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+  <body>
+    <main class="desktop-stage">
+      <section class="phone-shell">
+        <header class="app-status-bar">
+          <span>9:41</span>
+          <span>MPOS Components</span>
+          <span>100%</span>
+        </header>
+
+        <div class="app-scroll">
+          <!-- Header component -->
+          <section class="dashboard-section card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Header Component</h2>
+                <p class="section-subtitle">Top greeting block + brand chip + action icons.</p>
+              </div>
+            </div>
+            <article class="card column gap-medium">
+              <div class="row space-between">
+                <span class="header-chip">
+                  <i data-lucide="smartphone"></i>
+                  Xiaomi · HSR Layout, BLR
+                </span>
+                <div class="header-actions">
+                  <button class="icon-button" type="button" aria-label="Notifications">
+                    <i data-lucide="bell"></i>
+                  </button>
+                  <button class="icon-button" type="button" aria-label="Profile">
+                    <i data-lucide="user-round"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="top-greeting">
+                <div>
+                <p class="section-subtitle">Good morning,</p>
+                <h1>Aarav Mehta</h1>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- Typography -->
+          <section class="dashboard-section card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Typography</h2>
+                <p class="section-subtitle">Reusable text rhythm from MPOS screens.</p>
+              </div>
+            </div>
+            <p class="metric-label">Commission to withdraw</p>
+            <p class="metric-value">₹12,840</p>
+            <p class="section-subtitle">4 policies sold today · 3 more policies to stretch</p>
+            <p class="text-muted">Use section-title for headers and section-subtitle for helper text.</p>
+          </section>
+
+          <!-- Colors -->
+          <section class="dashboard-section card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Colors</h2>
+                <p class="section-subtitle">Core semantic colors used in all 4 screens.</p>
+              </div>
+            </div>
+            <div class="row gap-medium">
+              <span class="badge">Primary Text</span>
+              <span class="badge text-muted">Muted</span>
+            </div>
+            <div class="row gap-medium">
+              <span class="badge success">Success Green</span>
+              <span class="badge warning">Warning Orange</span>
+              <span class="badge danger">Danger Red</span>
+            </div>
+            <p class="text-muted">Accent blue appears in primary actions and links.</p>
+          </section>
+
+          <!-- Buttons -->
+          <section class="dashboard-section card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Buttons</h2>
+                <p class="section-subtitle">Primary, secondary and icon actions.</p>
+              </div>
+            </div>
+            <div class="button-row">
+              <button class="secondary-button button-with-icon" type="button">
+                <i data-lucide="chart-column"></i>
+                Show earnings
+              </button>
+              <button class="primary-button button-with-icon" type="button">
+                <i data-lucide="arrow-down"></i>
+                Withdraw
+              </button>
+            </div>
+            <div class="row gap-small">
+              <button class="primary-button" type="button">Check device &amp; continue</button>
+            </div>
+            <div class="row gap-small">
+              <button class="primary-button" type="button">Call now</button>
+              <button class="secondary-button" type="button">Details</button>
+              <button class="icon-button" type="button" aria-label="More">
+                <i data-lucide="plus"></i>
+              </button>
+            </div>
+          </section>
+
+          <!-- Cards -->
+          <section class="dashboard-section card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Cards</h2>
+                <p class="section-subtitle">Standard card container and card header usage.</p>
+              </div>
+            </div>
+            <article class="card">
+              <div class="card-header">
+                <h3 class="section-title">Card title</h3>
+                <span class="badge">Meta</span>
+              </div>
+              <p class="section-subtitle">Use card for any grouped content block.</p>
+            </article>
+          </section>
+
+          <!-- Input field -->
+          <section class="dashboard-section card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Input Field</h2>
+                <p class="section-subtitle">IMEI capture pattern from home screen.</p>
+              </div>
+            </div>
+            <div class="input-with-icon">
+              <input class="input-field" type="text" placeholder="IMEI (15 digits)" />
+              <span class="input-trailing-icon"><i data-lucide="barcode"></i></span>
+            </div>
+          </section>
+
+          <!-- Commission card -->
+          <section class="dashboard-section card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Commission Card</h2>
+                <p class="section-subtitle">Hero earnings block from Home.</p>
+              </div>
+            </div>
+            <article class="card">
+              <p class="metric-label">Commission to withdraw</p>
+              <p class="metric-value">₹ 12,840</p>
+              <div class="metric-inline">
+                <p class="section-subtitle">4 policies sold today</p>
+                <p class="metric-change">^ +₹1,240 today</p>
+              </div>
+              <div class="metric-inline">
+                <p class="section-subtitle">3 more policies to stretch</p>
+                <p class="text-success">+₹1,450</p>
+              </div>
+              <div class="progress-bar" style="margin-top: 8px"><span style="width: 61%"></span></div>
+              <div class="button-row">
+                <button class="secondary-button button-with-icon" type="button">
+                  <i data-lucide="chart-column"></i>
+                  Show earnings
+                </button>
+                <button class="primary-button button-with-icon" type="button">
+                  <i data-lucide="arrow-down"></i>
+                  Withdraw
+                </button>
+              </div>
+            </article>
+          </section>
+
+          <!-- Issue insurance card -->
+          <section class="dashboard-section card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Issue Insurance Card</h2>
+                <p class="section-subtitle">Quick sale flow from Home.</p>
+              </div>
+            </div>
+            <article class="card column gap-medium">
+              <div>
+                <h3 class="section-title">Issue insurance</h3>
+                <p class="section-subtitle">Enter IMEI or scan barcode to start a sale</p>
+              </div>
+              <div class="input-with-icon">
+                <input class="input-field" type="text" placeholder="IMEI (15 digits)" />
+                <span class="input-trailing-icon"><i data-lucide="barcode"></i></span>
+              </div>
+              <button class="primary-button" type="button">Check device &amp; continue</button>
+            </article>
+          </section>
+
+          <!-- Next best action card -->
+          <section class="dashboard-section card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Next Best Action Card</h2>
+                <p class="section-subtitle">Urgent follow-up style from Actions.</p>
+              </div>
+            </div>
+            <article class="card card-accent">
+              <div class="card-header">
+                <div>
+                  <h3 class="section-title">Vikram Sethi</h3>
+                  <p class="section-subtitle">Pipeline · UPI link pending</p>
+                </div>
+                <span class="badge warning">2H LEFT</span>
+              </div>
+              <p class="section-subtitle">
+                Customer has not paid yet. UPI link for 2Y Total Protection (₹1,799) expires in 2 hours.
+              </p>
+              <div class="button-row">
+                <button class="primary-button" type="button">Call now</button>
+                <button class="secondary-button" type="button">Details</button>
+              </div>
+            </article>
+          </section>
+
+          <!-- Quick links grid -->
+          <section class="dashboard-section card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Quick Links Grid</h2>
+                <p class="section-subtitle">Action shortcuts from Actions screen.</p>
+              </div>
+            </div>
+            <div class="quick-link-grid">
+              <article class="quick-link-tile">
+                <span class="quick-link-icon"><i data-lucide="shield"></i></span>
+                <span class="quick-link-label">Raise claim</span>
+              </article>
+              <article class="quick-link-tile">
+                <span class="quick-link-icon"><i data-lucide="clipboard-list"></i></span>
+                <span class="quick-link-label">Track claim</span>
+              </article>
+              <article class="quick-link-tile">
+                <span class="quick-link-icon"><i data-lucide="search"></i></span>
+                <span class="quick-link-label">Policy finder</span>
+              </article>
+              <article class="quick-link-tile">
+                <span class="quick-link-icon"><i data-lucide="badge-indian-rupee"></i></span>
+                <span class="quick-link-label">Payment link</span>
+              </article>
+              <article class="quick-link-tile">
+                <span class="quick-link-icon"><i data-lucide="briefcase-business"></i></span>
+                <span class="quick-link-label">Brand collaterals</span>
+              </article>
+              <article class="quick-link-tile">
+                <span class="quick-link-icon"><i data-lucide="file-text"></i></span>
+                <span class="quick-link-label">Invoices</span>
+              </article>
+            </div>
+          </section>
+
+          <!-- Leaderboard card -->
+          <section class="dashboard-section card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Leaderboard Card</h2>
+                <p class="section-subtitle">Rank and progress style from Actions.</p>
+              </div>
+            </div>
+            <article class="card column gap-medium">
+              <div class="row space-between">
+                <div>
+                  <p class="metric-label">Your rank this month</p>
+                  <p class="metric-value">#12</p>
+                </div>
+                <div class="column">
+                  <p class="metric-label text-success">+₹4.2k</p>
+                  <p class="section-subtitle">this month</p>
+                </div>
+              </div>
+              <p class="section-subtitle">240 points to Rank #11</p>
+              <div class="progress-bar"><span style="width: 68%"></span></div>
+              <div class="leaderboard-list">
+                <div class="leaderboard-item">
+                  <div class="leaderboard-user">
+                    <span class="leaderboard-avatar">SJ</span>
+                    <div class="column">
+                      <strong>Sarah J.</strong>
+                      <span class="section-subtitle">Top performer</span>
+                    </div>
+                  </div>
+                  <span class="leaderboard-points">1,460 pts</span>
+                </div>
+                <div class="leaderboard-item">
+                  <div class="leaderboard-user">
+                    <span class="leaderboard-avatar">MV</span>
+                    <div class="column">
+                      <strong>Marcus V.</strong>
+                      <span class="section-subtitle">Steady growth</span>
+                    </div>
+                  </div>
+                  <span class="leaderboard-points">1,388 pts</span>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- Earnings calculator card -->
+          <section class="dashboard-section card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Earnings Calculator Card</h2>
+                <p class="section-subtitle">Projection block from Earnings screen.</p>
+              </div>
+            </div>
+            <article class="card column gap-medium">
+              <div>
+                <p class="metric-label">Extra policies</p>
+                <p class="metric-value">3</p>
+              </div>
+              <div class="earnings-grid">
+                <div class="earnings-box">
+                  <p class="metric-label">Additional commission</p>
+                  <p class="metric-change">₹1,449</p>
+                </div>
+                <div class="earnings-box">
+                  <p class="metric-label">Per policy</p>
+                  <p class="metric-change">₹483</p>
+                </div>
+              </div>
+              <div class="progress-bar"><span style="width: 54%"></span></div>
+              <div class="earnings-helper">
+                <i data-lucide="info"></i>
+                Illustrative only — actual earnings vary by SKU mix.
+              </div>
+            </article>
+          </section>
+
+          <!-- Transactions card -->
+          <section class="dashboard-section card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Transactions Card</h2>
+                <p class="section-subtitle">Transaction list style from Earnings.</p>
+              </div>
+              <button class="secondary-button" type="button">Show all</button>
+            </div>
+            <article class="card">
+              <div class="transaction-row">
+                <div class="column gap-small">
+                  <strong>Xiaomi 14 · 2Y Total Protection</strong>
+                  <span class="section-subtitle">Paid · 14 min ago · POL-2025-10435</span>
+                </div>
+                <div class="column gap-small">
+                  <span class="badge success">Sold</span>
+                  <span class="text-success">Comm. ₹180</span>
+                </div>
+              </div>
+              <div class="transaction-row">
+                <div class="column gap-small">
+                  <strong>Oppo Reno11 · 1Y ALD</strong>
+                  <span class="section-subtitle">Payment link pending · Vikram S.</span>
+                </div>
+                <div class="column gap-small">
+                  <span class="badge warning">In progress</span>
+                  <span class="text-warning">Draft / pending</span>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- Support contact card -->
+          <section class="dashboard-section card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Support Contact Card</h2>
+                <p class="section-subtitle">Contact actions from Quick Contacts.</p>
+              </div>
+            </div>
+
+            <article class="support-card">
+              <div class="column gap-small">
+                <strong>Anita Desai</strong>
+                <span class="section-subtitle">Manager</span>
+              </div>
+              <div class="row gap-small">
+                <button class="secondary-button" type="button">Call</button>
+                <button class="secondary-button" type="button">Email</button>
+              </div>
+            </article>
+
+            <article class="support-card">
+              <div class="column gap-small">
+                <strong>Stride support</strong>
+                <span class="section-subtitle">Claims &amp; policies</span>
+              </div>
+              <div class="row gap-small">
+                <button class="secondary-button" type="button">Call</button>
+                <button class="secondary-button" type="button">Email</button>
+              </div>
+            </article>
+          </section>
+
+          <!-- Charts -->
+          <section class="dashboard-section card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Charts</h2>
+                <p class="section-subtitle">Reusable graph components for earnings and performance.</p>
+              </div>
+            </div>
+
+            <div class="charts-grid">
+              <article class="chart-card">
+                <h3 class="chart-title">Bar chart · Weekly commission</h3>
+                <div class="bar-chart">
+                  <div class="bar-item">
+                    <div class="bar-fill" style="height: 44%"></div>
+                    <span class="bar-label">Mon</span>
+                  </div>
+                  <div class="bar-item">
+                    <div class="bar-fill" style="height: 58%"></div>
+                    <span class="bar-label">Tue</span>
+                  </div>
+                  <div class="bar-item">
+                    <div class="bar-fill" style="height: 72%"></div>
+                    <span class="bar-label">Wed</span>
+                  </div>
+                  <div class="bar-item">
+                    <div class="bar-fill" style="height: 52%"></div>
+                    <span class="bar-label">Thu</span>
+                  </div>
+                  <div class="bar-item">
+                    <div class="bar-fill" style="height: 88%"></div>
+                    <span class="bar-label">Fri</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="chart-card">
+                <h3 class="chart-title">Trend chart · Last 30 days</h3>
+                <div class="trend-chart">
+                  <svg viewBox="0 0 300 100" aria-label="Trend line chart">
+                    <polyline
+                      points="0,80 40,70 80,74 120,56 160,61 200,42 240,28 300,18"
+                      fill="none"
+                      stroke="#5f95ff"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <circle cx="300" cy="18" r="4" fill="#5f95ff"></circle>
+                  </svg>
+                </div>
+              </article>
+
+              <article class="chart-card">
+                <h3 class="chart-title">Pie chart · Product mix</h3>
+                <div class="donut-wrap">
+                  <div class="donut-chart" style="--slice1: 46%; --slice2: 34%; --slice3: 20%"></div>
+                  <div class="chart-legend">
+                    <div class="legend-item">
+                      <span class="legend-dot" style="background:#2c6af8"></span>
+                      <span>Protection plan · 46%</span>
+                    </div>
+                    <div class="legend-item">
+                      <span class="legend-dot" style="background:#27c16f"></span>
+                      <span>ALD cover · 34%</span>
+                    </div>
+                    <div class="legend-item">
+                      <span class="legend-dot" style="background:#f08a3e"></span>
+                      <span>Other add-ons · 20%</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!--
+            ====================================================================
+            DASHBOARD KPI CARDS (copy-ready)
+            --------------------------------------------------------------------
+            Reusable pattern from design-system.css: compose .card + .kpi-card.
+            Classes: kpi-card-body, kpi-card-header, kpi-title, kpi-icon-chip,
+            kpi-main, kpi-main-line, kpi-primary (+ --support | --warning),
+            kpi-secondary (+ --emphasis), kpi-badge-row, kpi-badge (+ .success |
+            .warning | .danger), kpi-meta-grid (+ --2 for two columns),
+            kpi-meta-item, kpi-meta-label, kpi-meta-value, kpi-insight (+ .neutral
+            | .success | .warning | .accent | .danger).
+            Full reference: dealer-dashboard.html (Store Business Health).
+            ====================================================================
+          -->
+          <section class="dashboard-section card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Dashboard KPI Cards</h2>
+                <p class="section-subtitle">
+                  Enterprise KPI widgets — same building blocks as tablet dealer dashboards.
+                </p>
+              </div>
+            </div>
+
+            <div class="column gap-medium">
+              <!-- EXAMPLE 1 — Sales KPI: headline + success badge + 3-column meta + neutral insight -->
+              <article class="card kpi-card">
+                <div class="kpi-card-body">
+                  <div class="kpi-card-header">
+                    <h3 class="kpi-title">Sales KPI</h3>
+                    <span class="kpi-icon-chip" aria-hidden="true"><i data-lucide="chart-column"></i></span>
+                  </div>
+                  <div class="kpi-main">
+                    <div class="kpi-main-line">
+                      <p class="kpi-primary">248</p>
+                      <p class="kpi-secondary kpi-secondary--emphasis">policies this week</p>
+                    </div>
+                  </div>
+                  <div class="kpi-badge-row">
+                    <span class="kpi-badge success">+12% vs last week</span>
+                  </div>
+                  <div class="kpi-meta-grid">
+                    <div class="kpi-meta-item">
+                      <p class="kpi-meta-label">Today</p>
+                      <p class="kpi-meta-value">41</p>
+                    </div>
+                    <div class="kpi-meta-item">
+                      <p class="kpi-meta-label">Week total</p>
+                      <p class="kpi-meta-value">248</p>
+                    </div>
+                    <div class="kpi-meta-item">
+                      <p class="kpi-meta-label">Avg ticket</p>
+                      <p class="kpi-meta-value">₹1,180</p>
+                    </div>
+                  </div>
+                </div>
+                <p class="kpi-insight neutral">Top SKU: 2Y Total Protection</p>
+              </article>
+
+              <!-- EXAMPLE 2 — Margin KPI: single primary + healthy badge + 2-col meta + accent insight -->
+              <article class="card kpi-card">
+                <div class="kpi-card-body">
+                  <div class="kpi-card-header">
+                    <h3 class="kpi-title">Margin KPI</h3>
+                    <span class="kpi-icon-chip" aria-hidden="true"><i data-lucide="wallet"></i></span>
+                  </div>
+                  <div class="kpi-main">
+                    <div class="kpi-main-line">
+                      <p class="kpi-primary">₹52,400</p>
+                    </div>
+                  </div>
+                  <div class="kpi-badge-row">
+                    <span class="kpi-badge success">Healthy</span>
+                  </div>
+                  <div class="kpi-meta-grid kpi-meta-grid--2">
+                    <div class="kpi-meta-item">
+                      <p class="kpi-meta-label">Yesterday</p>
+                      <p class="kpi-meta-value">₹4,900</p>
+                    </div>
+                    <div class="kpi-meta-item">
+                      <p class="kpi-meta-label">Monthly avg</p>
+                      <p class="kpi-meta-value">₹48,200</p>
+                    </div>
+                  </div>
+                </div>
+                <p class="kpi-insight accent">Review payout breakdown</p>
+              </article>
+
+              <!-- EXAMPLE 3 — Attach rate KPI: percentage + uplift + 2-col benchmarks + warning insight -->
+              <article class="card kpi-card">
+                <div class="kpi-card-body">
+                  <div class="kpi-card-header">
+                    <h3 class="kpi-title">Attach Rate KPI</h3>
+                    <span class="kpi-icon-chip" aria-hidden="true"><i data-lucide="percent"></i></span>
+                  </div>
+                  <div class="kpi-main">
+                    <div class="kpi-main-line">
+                      <p class="kpi-primary">31.2%</p>
+                    </div>
+                  </div>
+                  <div class="kpi-badge-row">
+                    <span class="kpi-badge success">+2.1% vs last week</span>
+                  </div>
+                  <div class="kpi-meta-grid kpi-meta-grid--2">
+                    <div class="kpi-meta-item">
+                      <p class="kpi-meta-label">District</p>
+                      <p class="kpi-meta-value">26.4%</p>
+                    </div>
+                    <div class="kpi-meta-item">
+                      <p class="kpi-meta-label">Top stores</p>
+                      <p class="kpi-meta-value">38.0%</p>
+                    </div>
+                  </div>
+                </div>
+                <p class="kpi-insight warning">Attach dips on weekends — schedule focus blocks</p>
+              </article>
+
+              <!-- EXAMPLE 4 — Risk / missed opportunity KPI: warning primary + warning badge + danger insight -->
+              <article class="card kpi-card">
+                <div class="kpi-card-body">
+                  <div class="kpi-card-header">
+                    <h3 class="kpi-title">Risk / Missed Opportunity KPI</h3>
+                    <span class="kpi-icon-chip" aria-hidden="true"><i data-lucide="target"></i></span>
+                  </div>
+                  <div class="kpi-main">
+                    <div class="kpi-main-line">
+                      <p class="kpi-primary kpi-primary--warning">56</p>
+                      <p class="kpi-secondary kpi-secondary--emphasis">missed eligible sales</p>
+                    </div>
+                  </div>
+                  <div class="kpi-badge-row">
+                    <span class="kpi-badge warning">₹14.2K est. margin loss</span>
+                  </div>
+                  <div class="kpi-meta-grid kpi-meta-grid--2">
+                    <div class="kpi-meta-item">
+                      <p class="kpi-meta-label">Peak window</p>
+                      <p class="kpi-meta-value">5–8 PM</p>
+                    </div>
+                    <div class="kpi-meta-item">
+                      <p class="kpi-meta-label">Top cause</p>
+                      <p class="kpi-meta-value">No pitch</p>
+                    </div>
+                  </div>
+                </div>
+                <p class="kpi-insight danger">Run recovery outreach for high-intent walkouts</p>
+              </article>
+            </div>
+          </section>
+
+          <!-- Bottom navigation component -->
+          <section class="dashboard-section card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Bottom Navigation</h2>
+                <p class="section-subtitle">Persistent tab bar shared across all screens.</p>
+              </div>
+            </div>
+            <div class="bottom-nav">
+              <div class="column">
+                <span><i data-lucide="house"></i></span>
+                <span>Home</span>
+              </div>
+              <div class="column text-muted">
+                <span><i data-lucide="plus"></i></span>
+                <span>Sell</span>
+              </div>
+              <div class="column text-muted">
+                <span><i data-lucide="chart-column"></i></span>
+                <span>Earnings</span>
+              </div>
+              <div class="column text-muted">
+                <span><i data-lucide="users"></i></span>
+                <span>Team</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <nav class="bottom-nav">
+          <div class="column">
+            <span><i data-lucide="house"></i></span>
+            <span>Home</span>
+          </div>
+          <div class="column text-muted">
+            <span><i data-lucide="plus"></i></span>
+            <span>Sell</span>
+          </div>
+          <div class="column text-muted">
+            <span><i data-lucide="chart-column"></i></span>
+            <span>Earnings</span>
+          </div>
+          <div class="column text-muted">
+            <span><i data-lucide="users"></i></span>
+            <span>Team</span>
+          </div>
+        </nav>
+      </section>
+    </main>
+    <script>
+      lucide.createIcons();
+    </script>
+  </body>
+</html>

@@ -127,6 +127,17 @@
     .fold-1 { background: var(--card-1); z-index: 10; }
     .fold-2 { background: var(--card-2); z-index: 20; }
     .fold-3 { background: var(--card-3); z-index: 30; }
+
+    /* Case study slides: sit on the viewport bottom (not vertically centered). */
+    .fold-2,
+    .fold-3 {
+      justify-content: flex-end;
+      padding-bottom: clamp(12px, 2.5vh, 28px);
+    }
+    /* Remove the accent seam between the two case cards. */
+    .fold-3 {
+      border-top: none;
+    }
     .fold-4 { background: var(--card-4); z-index: 40; }
     .fold-5 { background: var(--card-5); z-index: 50; }
     .fold-6 { background: var(--card-6); z-index: 60; }
@@ -218,6 +229,7 @@
       z-index: 2;
     }
     .case-image {
+      display: block;
       position: absolute;
       right: clamp(16px, 3.2vw, 36px);
       bottom: 0;
@@ -225,6 +237,9 @@
       max-width: min(54%, 600px);
       height: auto;
       object-fit: contain;
+      object-position: bottom center;
+      transform: scale(1.2);
+      transform-origin: bottom right;
       pointer-events: none;
       user-select: none;
     }
@@ -235,7 +250,13 @@
       padding: 0;
       margin: 0;
     }
-    .proud .eyebrow { margin-bottom: 34px; }
+    .proud .eyebrow {
+      margin-bottom: 24px;
+      font-size: calc(24px * 0.7);
+      line-height: 1.35;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
     .proud-list {
       list-style: none;
       margin: 0;
@@ -243,19 +264,31 @@
       max-width: 1064px;
     }
     .proud-list li {
-      margin: 0 0 10px;
-      font-size: 20px;
+      margin: 0 0 7px;
+      font-size: calc(20px * 0.7);
       line-height: 1.58;
       display: flex;
-      gap: 10px;
+      gap: 7px;
       align-items: flex-start;
+    }
+    .proud-list .proud-item-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .proud-list .proud-lead {
+      font-weight: 700;
+      color: var(--text);
+    }
+    .proud-list .proud-body {
+      font-weight: 300;
+      color: #b7b7b7;
     }
     .proud-list li::before {
       content: "›";
       color: #7b9ef0;
-      font-size: 27px;
+      font-size: calc(27px * 0.7);
       line-height: 1;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .experience {
@@ -338,10 +371,6 @@
       height: 20px;
       object-fit: contain;
       border-radius: 2px;
-    }
-    .exp-company .acko-logo {
-      width: 22px;
-      height: 16px;
     }
 
     .contact {
@@ -505,6 +534,14 @@
         padding-top: 62px;
         padding-bottom: 28px;
       }
+      .fold-2,
+      .fold-3 {
+        justify-content: flex-end;
+        padding-bottom: clamp(10px, 2vh, 20px);
+      }
+      .fold-3 {
+        border-top: none;
+      }
       .fold-inner {
         max-height: calc(100vh - 62px - 28px);
       }
@@ -595,11 +632,16 @@
         padding: 9px 14px;
       }
       .case-image {
+        display: block;
         left: 0;
         right: 0;
         bottom: 0;
         width: 100%;
         max-width: none;
+        object-fit: contain;
+        object-position: bottom center;
+        transform: scale(1.2);
+        transform-origin: bottom center;
       }
       .proud {
         margin: 0;
@@ -608,13 +650,23 @@
         padding: 0;
       }
       .proud .eyebrow {
-        font-size: 24px;
+        font-size: calc(24px * 0.7);
         line-height: 1.2;
-        margin-bottom: 16px;
+        margin-bottom: 12px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
       }
       .proud-list li {
-        font-size: 20px;
-        line-height: 1.2;
+        font-size: calc(20px * 0.7);
+        line-height: 1.35;
+      }
+      .proud-list .proud-lead {
+        font-weight: 700;
+        color: var(--text);
+      }
+      .proud-list .proud-body {
+        font-weight: 300;
+        color: #b7b7b7;
       }
 
       .experience {
@@ -730,10 +782,6 @@
         margin: 0;
         vertical-align: middle;
       }
-      .experience .exp-table .exp-company .acko-logo {
-        width: 30px;
-        height: 21px;
-      }
       .experience .exp-table .duration {
         display: inline;
         margin: 0;
@@ -785,7 +833,7 @@
       <div class="nav-wrap">
         <nav class="nav">
           <a href="index.html" class="active">Home</a>
-          <a href="pulse.html">Acko pulse</a>
+          <a href="mpos-revamp.html">Acko pulse</a>
           <a href="ackodrive.html">Acko Drive</a>
           <a href="#contact">Contact</a>
         </nav>
@@ -803,7 +851,7 @@
       </div>
       <div class="mobile-menu" id="mobile-nav-menu" role="menu" aria-hidden="true">
         <a href="index.html" class="active" role="menuitem">Home</a>
-        <a href="pulse.html" role="menuitem">Acko pulse</a>
+        <a href="mpos-revamp.html" role="menuitem">Acko pulse</a>
         <a href="ackodrive.html" role="menuitem">Acko Drive</a>
         <a href="#contact" role="menuitem">Contact</a>
       </div>
@@ -830,8 +878,8 @@
         <section class="case case-1">
           <h3>Case study 1</h3>
           <p class="case-sub">Acko Pulse</p>
-          <h2 class="case-title">Scaling up a sales counter tool to a conversion enabler experience</h2>
-          <a class="case-cta" href="pulse.html">View case study</a>
+          <h2 class="case-title">Driving Category Growth of Electronics &amp; EV protection in Offline sales, through design.</h2>
+          <a class="case-cta" href="mpos-revamp.html">View case study</a>
           <img class="case-image" src="media/Case%20Study%201%20image.png" alt="Case Study 1 image">
         </section>
       </div>
@@ -841,8 +889,8 @@
       <div class="fold-inner">
         <section class="case case-2">
           <h3>Case study 2</h3>
-          <p class="case-sub">Acko Pulse</p>
-          <h2 class="case-title">Scaling up a sales counter tool to a conversion enabler experience</h2>
+          <p class="case-sub">Acko Drive</p>
+          <h2 class="case-title">How we repositioned an online car marketplace into India&rsquo;s first expert-led vehicle ownership platform.</h2>
           <a class="case-cta" href="ackodrive.html">View case study</a>
           <img class="case-image" src="media/Case%20Study%202%20image.png" alt="Case Study 2 image">
         </section>
@@ -852,13 +900,13 @@
     <section class="fold fold-4">
       <div class="fold-inner">
         <section class="proud">
-          <p class="eyebrow">Things I am proud of</p>
+          <p class="eyebrow">Key achievements</p>
           <ul class="proud-list">
-            <li>Contribution to Honeywell Design language for Aerospace domain.</li>
-            <li>Helping 1million Blue collar works to find jobs through innovative job apply experiences</li>
-            <li>Designing a complete procurement ecosystem in Microsoft</li>
-            <li>Contribution to Honeywell Design language for Aerospace domain.</li>
-            <li>Helping 1million Blue collar works to find jobs through innovative job apply experiences</li>
+            <li><span class="proud-item-text"><span class="proud-lead">Enterprise Ecosystem Architecture:</span><span class="proud-body"> Built Acko&rsquo;s multi-domain enterprise suite across Group Health, Electronics Care, and Embedded Insurance &mdash; delivering portals, storefronts, and pitching tools that drove discovery, partner efficiency, and revenue growth.</span></span></li>
+            <li><span class="proud-item-text"><span class="proud-lead">Team Scaling &amp; Design Culture:</span><span class="proud-body"> Grew multi-disciplinary design teams from 5 to 15, instituting hiring frameworks and career sparring models that raised delivery velocity and individual career trajectories across the org.</span></span></li>
+            <li><span class="proud-item-text"><span class="proud-lead">Zero-to-One Product Delivery:</span><span class="proud-body"> Delivered high-impact product launches across domains &mdash; AckoDrive&rsquo;s Service platform, Indeed&rsquo;s Conversational Apply (22% conversion lift), Compass&rsquo;s Marketing Automation, and Microsoft&rsquo;s Procurement Workflows (CSAT: 2.5&rarr;3.5/5).</span></span></li>
+            <li><span class="proud-item-text"><span class="proud-lead">Design Systems at Scale:</span><span class="proud-body"> Led the Honeywell Aerospace Design Language System, defining interaction paradigms for high-stress environments and cutting design debt while improving delivery efficiency by 30&ndash;40%.</span></span></li>
+            <li><span class="proud-item-text"><span class="proud-lead">AI-Augmented Design workflows:</span><span class="proud-body"> Integrated AI tools across research synthesis, prototyping, and design-to-dev handoff &mdash; compressing cycle times and enabling teams to operate at a higher strategic altitude.</span></span></li>
           </ul>
         </section>
       </div>
@@ -873,37 +921,37 @@
               <tr>
                 <td class="exp-date">Mar 2023 - now</td>
                 <td class="exp-role">Principal product designer</td>
-                <td class="exp-company"><img class="acko-logo" src="https://www.figma.com/api/mcp/asset/c6814ba9-89a6-4af0-95c4-1bbb9dc0c011" alt="Acko logo">Acko</td>
+                <td class="exp-company"><img src="media/Acko_logo_resume.png" alt="Acko logo">Acko</td>
               </tr>
               <tr>
                 <td class="exp-date">Jul 2021 - Jan 2023 <span class="duration">1.7 years</span></td>
                 <td class="exp-role">Senior Product design manager</td>
-                <td class="exp-company"><img src="https://www.figma.com/api/mcp/asset/e086047c-b4e6-49c8-8713-14364695158a" alt="Compass logo">Compass</td>
+                <td class="exp-company"><img src="media/Compass_logo_resume.png" alt="Compass logo">Compass</td>
               </tr>
               <tr>
                 <td class="exp-date">Aug 2018 - Jun 2021 <span class="duration">3 years</span></td>
                 <td class="exp-role">Senior UX designer<br>UX designer</td>
-                <td class="exp-company"><img src="https://www.figma.com/api/mcp/asset/a4cb3fd3-b257-406f-bc20-b7b8e1caa9e0" alt="Indeed logo">Indeed</td>
+                <td class="exp-company"><img src="media/Indeed_logo_resume.png" alt="Indeed logo">Indeed</td>
               </tr>
               <tr>
                 <td class="exp-date">May 2016 - Aug 2018 <span class="duration">2.4 years</span></td>
                 <td class="exp-role">UX designer 2</td>
-                <td class="exp-company"><img src="https://www.figma.com/api/mcp/asset/456ad8c9-8bb1-426d-a68f-563e0fcf6340" alt="Microsoft logo">Microsoft</td>
+                <td class="exp-company"><img src="media/microsoft_logo_resume.png" alt="Microsoft logo">Microsoft</td>
               </tr>
               <tr>
                 <td class="exp-date">Apr 2014 - May 2016 <span class="duration">2.2 years</span></td>
                 <td class="exp-role">Lead Designer - Human factors</td>
-                <td class="exp-company"><img src="https://www.figma.com/api/mcp/asset/32478951-d3f8-4452-a48b-e34a9c43cd7d" alt="Honeywell logo">Honeywell</td>
+                <td class="exp-company"><img src="media/Honeywell_logo_resume.png" alt="Honeywell logo">Honeywell</td>
               </tr>
               <tr>
                 <td class="exp-date">Nov 2008 - Apr 2014 <span class="duration">5.5 years</span></td>
                 <td class="exp-role">User experience architect<br>Senior UX designer</td>
-                <td class="exp-company"><img src="https://www.figma.com/api/mcp/asset/9e4d0285-23e8-4d77-9e2f-827814815485" alt="Infosys logo">Infosys</td>
+                <td class="exp-company"><img src="media/Infosys_logo_resume.png" alt="Infosys logo">Infosys</td>
               </tr>
               <tr>
                 <td class="exp-date">Apr 2001 - Nov 2008 <span class="duration">7.7 years</span></td>
                 <td class="exp-role">Senior web designer<br>Web designer</td>
-                <td class="exp-company"><img src="https://www.figma.com/api/mcp/asset/1a43546e-eb71-4fa6-b2cf-b1d16d4f1ea9" alt="Softura logo">Softura</td>
+                <td class="exp-company"><img src="media/softura_logo_resume.png" alt="Softura logo">Softura</td>
               </tr>
             </tbody>
           </table>

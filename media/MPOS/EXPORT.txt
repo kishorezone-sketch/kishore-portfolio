@@ -1,0 +1,37 @@
+FIGMA → media/MPOS export (MPOS deck)
+
+WHY NO BINARIES IN THIS REPO YET
+  Cursor’s Figma MCP hit the Starter plan rate limit, so automated screenshots/API calls from the assistant could not finish. You can still export everything locally with Figma’s REST API.
+
+QUICK PATH (recommended)
+  1. Create a Personal Access Token: https://www.figma.com/developers/api#access-tokens
+  2. In Terminal (repo root):
+
+     export FIGMA_ACCESS_TOKEN="YOUR_TOKEN"
+     python3 scripts/export_mpos_figma_assets.py
+
+  3. Images land in this folder; see manifest-export.json for status per node.
+
+DISCOVER ONLY (tree + node IDs, no download)
+     python3 scripts/export_mpos_figma_assets.py --discover-only
+
+  Then open scripts/mpos_figma_discovered.json — use node ids if you need to build a rename map.
+
+CUSTOM FILENAMES
+  If auto-naming doesn’t match mpos-revamp.html, create scripts/mpos_figma_rename.json:
+
+     { "636:12345": "cover-1.jpg", "636:67890": "promoter-1-1.jpg" }
+
+  Run:
+
+     python3 scripts/export_mpos_figma_assets.py --rename-map scripts/mpos_figma_rename.json
+
+TARGET FILES (from mpos-revamp.html)
+  cover-1.jpg … cover-3.jpg
+  persona-overview-1.jpg … 4.jpg
+  customer-type-1.jpg … 4.jpg
+  pitch-before-1.jpg … 3.jpg, pitch-after-1.jpg … 3.jpg
+  persona-1.jpg … 4.jpg
+  promoter-1-1.jpg, promoter-1-2.jpg, promoter-2-1.jpg, promoter-2-2.jpg
+  dealer-1.jpg, dealer-2.jpg
+  customer-1-1.jpg, customer-1-2.jpg, customer-2-1.jpg, customer-2-2.jpg

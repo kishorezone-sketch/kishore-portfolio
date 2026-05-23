@@ -1,0 +1,1779 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MPOS Long Dashboard</title>
+    <link rel="stylesheet" href="./design-system.css" />
+    <style>
+      /* Remove outer stage spacing when embedded in iframe */
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .desktop-stage {
+        min-height: 100%;
+        padding: 0;
+        gap: 0;
+        background: transparent;
+      }
+      .phone-shell {
+        margin: 0;
+      }
+      .bottom-nav-fixed {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-width: none;
+        transform: none;
+      }
+
+      /* Vertical rhythm — align with design-system / mpos-components density */
+      .phone-shell .app-scroll {
+        gap: var(--space-20);
+        padding: var(--space-20) var(--space-16)
+          calc(124px + 44px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .phone-shell .header-chip-logo {
+        height: 18px;
+        width: auto;
+        display: block;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+
+      .app-brand-footer {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 78px;
+        z-index: 9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-8);
+        padding: var(--space-10) var(--space-16);
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        background: rgba(7, 8, 11, 0.96);
+      }
+
+      .app-brand-footer-label {
+        font-size: var(--font-11);
+        color: var(--text-muted);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .app-brand-footer-acko {
+        height: 18px;
+        width: auto;
+        object-fit: contain;
+      }
+      .phone-shell .dashboard-section {
+        gap: var(--space-16);
+      }
+      .phone-shell .quick-link-grid {
+        gap: var(--space-10);
+      }
+      .phone-shell .transaction-row {
+        padding: var(--space-16) 0;
+      }
+      .issue-entry-card {
+        gap: var(--space-20);
+      }
+      .issue-entry-card .section-subtitle {
+        line-height: 1.55;
+        max-width: 34ch;
+      }
+      .issue-ocr-divider {
+        display: flex;
+        align-items: center;
+        gap: var(--space-12);
+        margin: var(--space-8) 0 var(--space-16);
+        color: var(--text-muted);
+        font-size: var(--font-12);
+        font-weight: var(--weight-medium);
+      }
+      .issue-ocr-divider::before,
+      .issue-ocr-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .issue-customer-pay-toggle {
+        width: 100%;
+        align-self: stretch;
+      }
+      #issue-customer-price-sub {
+        margin: var(--space-8) 0 0;
+        font-size: var(--font-13);
+        line-height: 1.45;
+        color: var(--text-secondary);
+      }
+      .issue-flow-lede {
+        margin: 0;
+        font-size: var(--font-14);
+        line-height: 1.55;
+        color: var(--text-secondary);
+        max-width: 38ch;
+      }
+
+      /* Issue insurance — full-screen flow */
+      .issue-flow-overlay {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 44px;
+        bottom: 0;
+        z-index: 1001;
+        background: var(--app-bg);
+        display: none;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .issue-flow-overlay.is-open {
+        display: flex;
+      }
+      .issue-flow-overlay[aria-hidden="true"] {
+        pointer-events: none;
+      }
+      .issue-flow-overlay:not([aria-hidden="true"]) {
+        pointer-events: auto;
+      }
+
+      .issue-flow-topbar {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: var(--space-12);
+        padding: var(--space-16) var(--space-16);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        background: rgba(7, 8, 11, 0.98);
+      }
+      .issue-flow-back {
+        border: 0;
+        background: transparent;
+        color: var(--text-primary);
+        padding: var(--space-6);
+        cursor: pointer;
+        border-radius: var(--radius-md);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .issue-flow-back:hover {
+        background: #252933;
+      }
+      .issue-flow-back i {
+        width: 20px;
+        height: 20px;
+      }
+      .issue-flow-title-wrap {
+        flex: 1;
+        min-width: 0;
+      }
+      .issue-flow-title {
+        margin: 0;
+        font-size: var(--font-16);
+        font-weight: var(--weight-semibold);
+        color: var(--text-strong);
+        letter-spacing: 0.02em;
+      }
+      .issue-flow-step-label {
+        margin: var(--space-6) 0 0;
+        font-size: var(--font-12);
+        color: var(--text-muted);
+        letter-spacing: 0.02em;
+      }
+
+      .issue-flow-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: var(--space-24) var(--space-16) calc(var(--space-32) + env(safe-area-inset-bottom, 0px));
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-20);
+      }
+
+      .issue-panel {
+        display: none;
+        flex-direction: column;
+        gap: var(--space-24);
+        animation: issueFade 0.22s ease;
+      }
+      .issue-panel.is-active {
+        display: flex;
+      }
+      @keyframes issueFade {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      .issue-ocr-preview {
+        border-radius: var(--radius-2xl);
+        border: 1px dashed rgba(255, 255, 255, 0.12);
+        background: linear-gradient(180deg, #12151b 0%, #0a0b0f 100%);
+        padding: var(--space-32) var(--space-20);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .issue-ocr-scanline {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+        animation: issueScan 2.2s ease-in-out infinite;
+        opacity: 0.85;
+      }
+      @keyframes issueScan {
+        0%,
+        100% {
+          top: 18%;
+        }
+        50% {
+          top: 72%;
+        }
+      }
+
+      .issue-device-card {
+        display: flex;
+        gap: var(--space-16);
+        align-items: center;
+        padding: var(--space-20);
+        border-radius: var(--radius-2xl);
+        background: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        box-shadow: var(--shadow-card);
+      }
+      .issue-device-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: var(--radius-lg);
+        background: var(--accent-soft);
+        border: 1px solid rgba(95, 149, 255, 0.22);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-accent);
+        flex-shrink: 0;
+      }
+      .issue-device-icon i {
+        width: 24px;
+        height: 24px;
+      }
+
+      .issue-plans-toolbar {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-16);
+        margin-bottom: var(--space-4);
+      }
+      @media (min-width: 360px) {
+        .issue-plans-toolbar {
+          flex-direction: row;
+          flex-wrap: wrap;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: var(--space-16);
+        }
+      }
+      .issue-plans-heading {
+        margin: 0;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .issue-price-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-6);
+        padding: var(--space-6);
+        border-radius: var(--radius-md);
+        background: #171a20;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        box-shadow: var(--shadow-soft-inset);
+        align-self: flex-start;
+      }
+      .issue-price-toggle button {
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        padding: var(--space-10) var(--space-16);
+        font-family: inherit;
+        font-size: var(--font-13);
+        font-weight: var(--weight-semibold);
+        cursor: pointer;
+        background: transparent;
+        color: var(--text-muted);
+        min-height: 44px;
+      }
+      .issue-price-toggle button.is-active {
+        background: #252933;
+        color: var(--text-primary);
+        border-color: rgba(255, 255, 255, 0.1);
+      }
+
+      .issue-toolbar {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+      }
+      .issue-toolbar .secondary-button {
+        width: 100%;
+        min-height: 48px;
+        justify-content: center;
+      }
+      @media (min-width: 360px) {
+        .issue-toolbar {
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+        .issue-toolbar .secondary-button {
+          flex: 1;
+          min-width: 140px;
+          width: auto;
+        }
+      }
+
+      .plan-stack {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-20);
+      }
+      .plan-card {
+        border-radius: var(--radius-2xl);
+        padding: var(--space-20);
+        background: linear-gradient(180deg, #191b20 0%, #14161c 100%);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        box-shadow: var(--shadow-card);
+      }
+      .plan-card.is-compare-picked {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 0;
+      }
+      .plan-card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: var(--space-16);
+        margin-bottom: var(--space-16);
+      }
+      .plan-card-head h3 {
+        margin: 0;
+        font-size: var(--font-17);
+        font-weight: var(--weight-semibold);
+        color: var(--text-strong);
+        line-height: 1.25;
+      }
+      .issue-plan-tagline {
+        margin: var(--space-8) 0 0 !important;
+        font-size: var(--font-13);
+        line-height: 1.45;
+      }
+      .plan-price-line {
+        text-align: right;
+        flex-shrink: 0;
+      }
+      .plan-price-line strong {
+        font-size: var(--font-22);
+        font-weight: var(--weight-bold);
+        color: var(--text-strong);
+        display: block;
+        letter-spacing: -0.02em;
+      }
+      .plan-price-line span.plan-price-sub {
+        font-size: var(--font-12);
+        color: var(--text-muted);
+        display: block;
+        margin-top: var(--space-6);
+        line-height: 1.4;
+        max-width: 16ch;
+        margin-left: auto;
+      }
+
+      .plan-coverage-split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-12);
+        margin-bottom: var(--space-16);
+      }
+      .plan-covered,
+      .plan-not-covered {
+        padding: 0;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+      }
+      .plan-coverage-split h4 {
+        margin: 0 0 var(--space-10);
+        font-size: var(--font-11);
+        font-weight: var(--weight-semibold);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .plan-covered h4 {
+        color: #6ee7b7;
+      }
+      .plan-not-covered h4 {
+        color: #f87171;
+      }
+      .plan-coverage-split ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-10);
+      }
+      .plan-coverage-split li {
+        font-size: var(--font-13);
+        color: var(--text-secondary);
+        line-height: 1.45;
+        display: flex;
+        gap: var(--space-8);
+        align-items: flex-start;
+      }
+      .plan-coverage-split li i {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        margin-top: 3px;
+      }
+      .plan-covered li i {
+        color: #34d399;
+      }
+      .plan-not-covered li i {
+        color: #f87171;
+      }
+
+      .issue-compare-bar {
+        position: sticky;
+        bottom: 0;
+        margin-top: auto;
+        padding: var(--space-16) 0 0;
+        display: none;
+        flex-direction: column;
+        gap: var(--space-12);
+        background: linear-gradient(180deg, transparent 0%, var(--app-bg) 28%);
+      }
+      .issue-compare-bar.is-visible {
+        display: flex;
+      }
+      .issue-compare-selection-label {
+        margin: 0;
+        font-size: var(--font-13);
+        color: var(--text-muted);
+        line-height: 1.45;
+      }
+
+      .issue-sheet {
+        position: absolute;
+        inset: 0;
+        z-index: 1100;
+        background: rgba(5, 6, 9, 0.78);
+        backdrop-filter: blur(6px);
+        display: none;
+        align-items: flex-end;
+        justify-content: center;
+        padding: var(--space-16);
+      }
+      .issue-sheet.is-open {
+        display: flex;
+      }
+      .issue-sheet-panel {
+        width: 100%;
+        max-height: 82vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+        background: #12151b;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: var(--shadow-elevated);
+      }
+      .issue-sheet-head {
+        padding: var(--space-20) var(--space-20) var(--space-16);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .issue-sheet-head h3 {
+        margin: 0;
+        font-size: var(--font-16);
+        font-weight: var(--weight-semibold);
+      }
+      .issue-sheet-close {
+        border: 0;
+        background: #252933;
+        color: var(--text-primary);
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .issue-sheet-body {
+        padding: var(--space-16) var(--space-20);
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-14);
+      }
+
+      .issue-chat-msg {
+        align-self: flex-start;
+        max-width: 92%;
+        padding: var(--space-14) var(--space-16);
+        border-radius: var(--radius-lg);
+        background: #1e232d;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        font-size: var(--font-14);
+        color: var(--text-secondary);
+        line-height: 1.5;
+      }
+      .issue-chat-msg.user {
+        align-self: flex-end;
+        background: rgba(39, 110, 241, 0.18);
+        color: #dbe8ff;
+      }
+      .issue-chat-input-row {
+        display: flex;
+        gap: var(--space-10);
+        padding: var(--space-16) 0 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        margin-top: var(--space-8);
+      }
+      .issue-chat-input-row .input-field {
+        flex: 1;
+        min-height: 48px;
+      }
+      .issue-chat-input-row .primary-button {
+        min-height: 48px;
+        padding-left: var(--space-20);
+        padding-right: var(--space-20);
+      }
+
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: var(--font-13);
+      }
+      .compare-table th,
+      .compare-table td {
+        padding: var(--space-14) var(--space-10);
+        text-align: left;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        vertical-align: top;
+        line-height: 1.45;
+      }
+      .compare-table th {
+        color: var(--text-muted);
+        font-weight: var(--weight-medium);
+      }
+
+      .issue-success-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-10);
+        padding: var(--space-10) var(--space-16);
+        border-radius: 999px;
+        background: rgba(52, 211, 153, 0.12);
+        border: 1px solid rgba(52, 211, 153, 0.22);
+        color: #6ee7b7;
+        font-size: var(--font-13);
+        font-weight: var(--weight-semibold);
+      }
+      .issue-share-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-12);
+      }
+      .issue-share-row .secondary-button {
+        flex: 1;
+        min-width: 120px;
+        justify-content: center;
+        min-height: 48px;
+      }
+
+      .issue-ocr-caption {
+        margin: 0 0 var(--space-20);
+        font-size: var(--font-13);
+        color: var(--text-muted);
+      }
+      .issue-ocr-field {
+        margin-bottom: var(--space-20);
+      }
+      .issue-device-meta strong {
+        font-size: var(--font-17);
+        font-weight: var(--weight-semibold);
+        color: var(--text-strong);
+      }
+      .issue-panel .button-row {
+        gap: var(--space-12);
+        margin-top: var(--space-8);
+      }
+      .issue-panel .button-row .primary-button,
+      .issue-panel .button-row .secondary-button {
+        min-height: 48px;
+      }
+      .issue-plan-select {
+        width: 100%;
+        margin-top: var(--space-4);
+        min-height: 48px;
+      }
+      .issue-plan-compare-hint {
+        margin: 0 !important;
+        font-size: var(--font-13);
+        line-height: 1.5;
+        color: var(--text-secondary);
+      }
+      .issue-customer-summary.card {
+        padding: var(--space-24);
+      }
+      .issue-field-group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        margin-bottom: var(--space-16);
+      }
+      .issue-field-group:last-of-type {
+        margin-bottom: var(--space-8);
+      }
+      .issue-customer-continue {
+        margin-top: var(--space-8);
+        min-height: 52px;
+      }
+      .issue-payment-help {
+        margin: 0;
+        font-size: var(--font-14);
+        line-height: 1.55;
+        color: var(--text-secondary);
+      }
+      .issue-success-head {
+        margin: 0;
+        font-size: var(--font-22);
+        font-weight: var(--weight-semibold);
+        color: var(--text-strong);
+      }
+      .issue-success-copy {
+        margin: 0;
+        font-size: var(--font-14);
+        line-height: 1.55;
+        color: var(--text-secondary);
+      }
+      .issue-share-card.card {
+        padding: var(--space-24);
+        gap: var(--space-12);
+      }
+      .issue-done-btn {
+        min-height: 52px;
+        margin-top: var(--space-8);
+      }
+    </style>
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+  <body>
+    <main class="desktop-stage">
+      <section class="phone-shell">
+        <!-- Single status bar -->
+        <header class="app-status-bar">
+          <span>9:41</span>
+          <span>MPOS Dashboard</span>
+          <span>100%</span>
+        </header>
+
+        <!-- Long-scroll app content -->
+        <div class="app-scroll">
+          <!-- 1) Greeting and user profile -->
+          <section class="dashboard-section">
+            <div class="top-greeting">
+              <div class="column gap-small">
+                <span class="header-chip">
+                  <img
+                    class="header-chip-logo"
+                    src="../media/MPOS/Xiaomi%20logo.svg"
+                    alt=""
+                    width="72"
+                    height="18"
+                    aria-hidden="true"
+                  />
+                  Xiaomi &nbsp; HSR Layout, BLR
+                </span>
+                <p class="section-subtitle">Good morning,</p>
+                <h1>Aarav Mehta</h1>
+              </div>
+              <div class="header-actions">
+                <button class="icon-button" type="button" aria-label="Alerts">
+                  <i data-lucide="bell"></i>
+                </button>
+                <button class="icon-button" type="button" aria-label="Profile">
+                  <i data-lucide="user-round"></i>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2) Commission to withdraw -->
+          <section class="dashboard-section">
+            <article class="card">
+              <p class="metric-label">Commission to withdraw</p>
+              <p class="metric-value">₹ 12,840</p>
+              <div class="metric-inline">
+                <p class="section-subtitle">4 policies sold today</p>
+                <p class="metric-change">^ +₹1,240 today</p>
+              </div>
+              <div class="metric-inline">
+                <p class="section-subtitle">3 more policies to stretch</p>
+                <p class="text-success">+₹1,450</p>
+              </div>
+              <div class="progress-bar" style="margin-top: 8px"><span style="width: 61%"></span></div>
+              <div class="button-row">
+                <button class="secondary-button button-with-icon" type="button">
+                  <i data-lucide="chart-column"></i>
+                  Show earnings
+                </button>
+                <button class="primary-button button-with-icon" type="button">
+                  <i data-lucide="arrow-down"></i>
+                  Withdraw
+                </button>
+              </div>
+            </article>
+          </section>
+
+          <!-- 3) Issue insurance -->
+          <section class="dashboard-section">
+            <article class="card column issue-entry-card">
+              <div>
+                <h2 class="section-title">Issue insurance</h2>
+                <p class="section-subtitle">
+                  OCR scan → confirm device → choose plan → pay → instant policy share.
+                </p>
+              </div>
+              <button class="primary-button button-with-icon" type="button" id="issue-flow-open">
+                <i data-lucide="shield-check"></i>
+                Start insurance sale
+              </button>
+            </article>
+          </section>
+
+          <!-- 4) Next best action -->
+          <section class="dashboard-section">
+            <div class="section-head">
+              <h2 class="section-title">Next best action</h2>
+              <a class="section-link" href="#">View all →</a>
+            </div>
+            <article class="card card-accent">
+              <div class="card-header">
+                <div>
+                  <p class="section-subtitle">Pipeline · UPI link pending</p>
+                </div>
+                <span class="badge warning">2H LEFT</span>
+              </div>
+              <p class="section-subtitle">
+                Vikram Sethi has not paid yet. UPI link for 2Y Total Protection (₹1,799) expires in
+                2 hours.
+              </p>
+              <div class="button-row">
+                <button class="primary-button" type="button">Call now</button>
+                <button class="secondary-button" type="button">Details</button>
+              </div>
+            </article>
+          </section>
+
+          <!-- 5) Quick links -->
+          <section class="dashboard-section">
+            <div class="section-head">
+              <h2 class="section-title">Quick links</h2>
+            </div>
+            <div class="quick-link-grid">
+              <article class="quick-link-tile">
+                <span class="quick-link-icon"><i data-lucide="shield"></i></span>
+                <span class="quick-link-label">Raise claim</span>
+              </article>
+              <article class="quick-link-tile">
+                <span class="quick-link-icon"><i data-lucide="clipboard-list"></i></span>
+                <span class="quick-link-label">Track claim</span>
+              </article>
+              <article class="quick-link-tile">
+                <span class="quick-link-icon"><i data-lucide="search"></i></span>
+                <span class="quick-link-label">Policy finder</span>
+              </article>
+              <article class="quick-link-tile">
+                <span class="quick-link-icon"><i data-lucide="badge-indian-rupee"></i></span>
+                <span class="quick-link-label">Payment link</span>
+              </article>
+              <article class="quick-link-tile">
+                <span class="quick-link-icon"><i data-lucide="briefcase-business"></i></span>
+                <span class="quick-link-label">Brand collaterals</span>
+              </article>
+              <article class="quick-link-tile">
+                <span class="quick-link-icon"><i data-lucide="file-text"></i></span>
+                <span class="quick-link-label">Invoices</span>
+              </article>
+            </div>
+          </section>
+
+          <!-- 6) Leaderboard -->
+          <section class="dashboard-section">
+            <div class="section-head">
+              <h2 class="section-title">Leaderboard</h2>
+            </div>
+            <article class="card column gap-medium">
+              <p class="section-subtitle">Your rank vs peers · this month</p>
+              <div class="row space-between">
+                <div>
+                  <p class="metric-label">Rank</p>
+                  <p class="metric-value">#12</p>
+                </div>
+                <div class="column">
+                  <p class="metric-label text-success">+₹4.2k</p>
+                  <p class="section-subtitle">this month</p>
+                </div>
+              </div>
+              <p class="section-subtitle">240 points to Rank #11</p>
+              <div class="progress-bar"><span style="width: 68%"></span></div>
+            </article>
+          </section>
+
+          <!-- 7) Earnings calculator -->
+          <section class="dashboard-section">
+            <div class="section-head">
+              <h2 class="section-title">Earnings calculator</h2>
+            </div>
+            <article class="card column gap-medium">
+              <p class="section-subtitle">
+                Adjust extra policies you would close — projection uses your typical plan mix.
+              </p>
+              <div class="row space-between">
+                <div class="column gap-small">
+                  <p class="metric-label">Extra policies</p>
+                  <p class="metric-value">3</p>
+                </div>
+                <div class="column gap-small">
+                  <p class="metric-label">Additional commission</p>
+                  <p class="metric-change">3 × ₹483 / policy</p>
+                </div>
+              </div>
+              <p class="text-muted">
+                Illustrative only — assumes ALD, TP, RoP mix. Actual earnings vary by SKU.
+              </p>
+            </article>
+          </section>
+
+          <!-- 8) Transactions summary -->
+          <section class="dashboard-section">
+            <div class="section-head">
+              <h2 class="section-title">Transactions</h2>
+              <a class="section-link" href="#">Show all →</a>
+            </div>
+            <article class="card">
+              <div class="row space-between">
+                <div class="column gap-small">
+                  <p class="metric-label">My commission</p>
+                  <p class="metric-value" style="font-size: var(--font-22)">₹26,128</p>
+                </div>
+                <div class="column gap-small">
+                  <p class="metric-label">Store earned</p>
+                  <p class="metric-value" style="font-size: var(--font-22)">₹840</p>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- 9) Transaction list -->
+          <section class="dashboard-section">
+            <article class="card">
+              <div class="transaction-row">
+                <div class="column gap-small">
+                  <strong>Xiaomi 14 · 2Y Total Protection</strong>
+                  <span class="section-subtitle">Paid · 14 min ago</span>
+                  <span class="text-muted">POL-2025-10435</span>
+                </div>
+                <div class="column gap-small">
+                  <span class="badge success">Sold</span>
+                  <span class="text-success">Comm. ₹180</span>
+                </div>
+              </div>
+
+              <div class="transaction-row">
+                <div class="column gap-small">
+                  <strong>Oppo Reno11 · 1Y ALD</strong>
+                  <span class="section-subtitle">Payment link pending · Vikram S.</span>
+                  <span class="text-muted">Draft / pending</span>
+                </div>
+                <div class="column gap-small">
+                  <span class="badge warning">In progress</span>
+                  <span class="text-warning">Pending action</span>
+                </div>
+              </div>
+
+              <div class="transaction-row">
+                <div class="column gap-small">
+                  <strong>Redmi Note 13 · ALD</strong>
+                  <span class="section-subtitle">Yesterday · 6:42 pm</span>
+                  <span class="text-muted">POL-2025-10428</span>
+                </div>
+                <div class="column gap-small">
+                  <span class="badge success">Sold</span>
+                  <span class="text-success">Comm. ₹88</span>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- 10) Quick contact / support -->
+          <section class="dashboard-section">
+            <div class="section-head">
+              <h2 class="section-title">Quick contacts</h2>
+            </div>
+            <article class="card column gap-medium">
+              <p class="section-subtitle">Call or email manager, sales desk, or Stride support</p>
+
+              <article class="support-card">
+                <div class="column gap-small">
+                  <strong>Anita Desai</strong>
+                  <span class="section-subtitle">Manager</span>
+                </div>
+                <div class="row gap-small">
+                  <button class="secondary-button" type="button">Call</button>
+                  <button class="secondary-button" type="button">Email</button>
+                </div>
+              </article>
+
+              <article class="support-card">
+                <div class="column gap-small">
+                  <strong>Store sales desk</strong>
+                  <span class="section-subtitle">Open · 9am – 9pm</span>
+                </div>
+                <div class="row gap-small">
+                  <button class="secondary-button" type="button">Call</button>
+                  <button class="secondary-button" type="button">Email</button>
+                </div>
+              </article>
+
+              <article class="support-card">
+                <div class="column gap-small">
+                  <strong>Stride support</strong>
+                  <span class="section-subtitle">Claims &amp; policies</span>
+                </div>
+                <div class="row gap-small">
+                  <button class="secondary-button" type="button">Call</button>
+                  <button class="secondary-button" type="button">Email</button>
+                </div>
+              </article>
+            </article>
+          </section>
+        </div>
+
+        <!-- Issue insurance flow (overlay) -->
+        <div
+          id="issue-flow-overlay"
+          class="issue-flow-overlay"
+          aria-hidden="true"
+          role="dialog"
+          aria-labelledby="issue-flow-dialog-title"
+          aria-modal="true"
+        >
+          <div class="issue-flow-topbar">
+            <button type="button" class="issue-flow-back" id="issue-flow-back" aria-label="Back">
+              <i data-lucide="arrow-left"></i>
+            </button>
+            <div class="issue-flow-title-wrap">
+              <p id="issue-flow-dialog-title" class="issue-flow-title">Issue insurance</p>
+              <p class="issue-flow-step-label" id="issue-flow-step-indicator">Step 1 of 6</p>
+            </div>
+          </div>
+
+          <div class="issue-flow-body">
+            <!-- Step 1: OCR scan -->
+            <div class="issue-panel is-active" data-issue-step="1" id="issue-panel-1">
+              <p class="issue-flow-lede">
+                Align the IMEI barcode in frame. OCR reads the label and detects the handset — or type the
+                IMEI from the box or dialer code.
+              </p>
+              <div class="issue-ocr-preview">
+                <div class="issue-ocr-scanline" aria-hidden="true"></div>
+                <p class="issue-ocr-caption">Camera preview</p>
+                <div class="input-with-icon issue-ocr-field">
+                  <input class="input-field" type="text" readonly id="issue-ocr-status" value="" placeholder="OCR result appears here…" />
+                  <span class="input-trailing-icon"><i data-lucide="barcode"></i></span>
+                </div>
+                <button type="button" class="primary-button button-with-icon" id="issue-simulate-ocr">
+                  <i data-lucide="scan-line"></i>
+                  Simulate OCR capture
+                </button>
+              </div>
+              <div class="issue-ocr-divider" aria-hidden="true">Or enter IMEI</div>
+              <div class="issue-field-group" style="margin-bottom: var(--space-12)">
+                <label class="metric-label" for="issue-manual-imei">IMEI (15 digits)</label>
+                <div class="input-with-icon">
+                  <input
+                    class="input-field"
+                    id="issue-manual-imei"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="15"
+                    autocomplete="off"
+                    placeholder="Type IMEI from retail box or *#06#"
+                    aria-describedby="issue-manual-imei-hint"
+                  />
+                  <span class="input-trailing-icon"><i data-lucide="hash"></i></span>
+                </div>
+                <p class="section-subtitle" id="issue-manual-imei-hint" style="margin: 0">
+                  We’ll match the model from IMEI before you pick a plan.
+                </p>
+              </div>
+              <button type="button" class="secondary-button" id="issue-continue-imei">Continue with IMEI</button>
+            </div>
+
+            <!-- Step 2: Confirm device -->
+            <div class="issue-panel" data-issue-step="2" id="issue-panel-2">
+              <p class="issue-flow-lede">Confirm the detected device before choosing plans.</p>
+              <div class="issue-device-card">
+                <div class="issue-device-icon"><i data-lucide="smartphone"></i></div>
+                <div class="column gap-medium issue-device-meta" style="flex: 1; min-width: 0">
+                  <strong id="issue-device-model">—</strong>
+                  <span class="section-subtitle" style="margin: 0">
+                    IMEI <span id="issue-device-imei">—</span>
+                  </span>
+                  <span class="badge success" id="issue-device-confidence">Model match 98%</span>
+                </div>
+              </div>
+              <div class="button-row">
+                <button type="button" class="secondary-button" id="issue-rescan">Scan again</button>
+                <button type="button" class="primary-button" id="issue-confirm-device">Confirm &amp; view plans</button>
+              </div>
+            </div>
+
+            <!-- Step 3: Plans -->
+            <div class="issue-panel" data-issue-step="3" id="issue-panel-3">
+              <div class="issue-plans-toolbar">
+                <h2 class="section-title issue-plans-heading">Eligible plans</h2>
+                <div class="issue-price-toggle issue-plans-price-toggle" role="group" aria-label="Price display">
+                  <button type="button" class="is-active" data-price-mode="emi">Monthly EMI</button>
+                  <button type="button" data-price-mode="total">Total cost</button>
+                </div>
+              </div>
+              <div class="issue-toolbar">
+                <button type="button" class="secondary-button button-with-icon" id="issue-open-qa">
+                  <i data-lucide="message-circle-question"></i>
+                  Ask about plans
+                </button>
+                <button type="button" class="secondary-button button-with-icon" id="issue-toggle-compare">
+                  <i data-lucide="columns-2"></i>
+                  <span id="issue-compare-btn-label">Compare plans</span>
+                </button>
+              </div>
+              <p class="issue-flow-lede" id="issue-compare-hint" style="display: none">
+                Tap two plans to compare coverage side by side.
+              </p>
+
+              <div class="plan-stack" id="issue-plan-stack"></div>
+
+              <div class="issue-compare-bar" id="issue-compare-bar">
+                <p class="issue-compare-selection-label" id="issue-compare-selection">Select 2 plans</p>
+                <button type="button" class="primary-button" id="issue-open-compare-sheet" disabled>
+                  View comparison
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 4: Customer -->
+            <div class="issue-panel" data-issue-step="4" id="issue-panel-4">
+              <p class="issue-flow-lede">
+                Customer contact for <strong id="issue-selected-plan-name">—</strong>
+              </p>
+              <div class="issue-field-group">
+                <label class="metric-label" id="issue-customer-pay-label">Payment schedule</label>
+                <div
+                  class="issue-price-toggle issue-customer-pay-toggle"
+                  id="issue-customer-pay-toggle"
+                  role="group"
+                  aria-label="Pay by EMI or total"
+                >
+                  <button type="button" data-cust-pay="emi">Monthly EMI</button>
+                  <button type="button" class="is-active" data-cust-pay="total">Pay total</button>
+                </div>
+              </div>
+              <article class="card issue-customer-summary">
+                <p class="metric-label" id="issue-customer-price-label">Payment summary</p>
+                <p class="metric-value" id="issue-customer-price">—</p>
+                <p id="issue-customer-price-sub">—</p>
+              </article>
+              <div class="issue-field-group">
+                <label class="metric-label" for="issue-cust-phone">Mobile number</label>
+                <input class="input-field" id="issue-cust-phone" type="tel" inputmode="numeric" placeholder="10-digit mobile" autocomplete="tel" />
+              </div>
+              <div class="issue-field-group">
+                <label class="metric-label" for="issue-cust-email">Email</label>
+                <input class="input-field" id="issue-cust-email" type="email" placeholder="name@email.com" autocomplete="email" />
+              </div>
+              <button type="button" class="primary-button issue-customer-continue" id="issue-customer-continue">
+                Continue to payment
+              </button>
+            </div>
+
+            <!-- Step 5: Payment -->
+            <div class="issue-panel" data-issue-step="5" id="issue-panel-5">
+              <article class="card card-accent">
+                <p class="section-subtitle" id="issue-pay-heading" style="margin: 0; color: rgba(231, 239, 255, 0.85)">
+                  Amount payable
+                </p>
+                <p class="metric-value" id="issue-pay-amount" style="color: #fff">—</p>
+                <p class="section-subtitle" style="margin: 0; color: rgba(231, 239, 255, 0.7)" id="issue-pay-plan-line">—</p>
+              </article>
+              <p class="issue-payment-help">Pay securely via UPI or card (demo).</p>
+              <button type="button" class="primary-button button-with-icon" id="issue-pay-now">
+                <i data-lucide="credit-card"></i>
+                Pay now
+              </button>
+              <button type="button" class="secondary-button" id="issue-pay-cancel">Cancel</button>
+            </div>
+
+            <!-- Step 6: Success + share -->
+            <div class="issue-panel" data-issue-step="6" id="issue-panel-6">
+              <div class="issue-success-badge">
+                <i data-lucide="circle-check"></i>
+                Insurance confirmed
+              </div>
+              <h2 class="issue-success-head">Policy issued</h2>
+              <p class="issue-success-copy">
+                Policy <strong id="issue-policy-id">POL-2026-88142</strong> · Sent to customer email &amp; SMS.
+              </p>
+              <article class="card column gap-medium issue-share-card">
+                <p class="metric-label">Share policy PDF</p>
+                <p class="section-subtitle" style="margin: 0">
+                  Customer can download instantly; you can share from here too.
+                </p>
+                <div class="issue-share-row">
+                  <button type="button" class="secondary-button button-with-icon" id="issue-share-pdf">
+                    <i data-lucide="file-down"></i>
+                    Share PDF
+                  </button>
+                  <button type="button" class="secondary-button button-with-icon" id="issue-share-wa">
+                    <i data-lucide="message-circle"></i>
+                    WhatsApp
+                  </button>
+                </div>
+              </article>
+              <button type="button" class="primary-button issue-done-btn" id="issue-done">Done</button>
+            </div>
+          </div>
+
+          <!-- Ask questions sheet -->
+          <div class="issue-sheet" id="issue-qa-sheet" aria-hidden="true">
+            <div class="issue-sheet-panel" role="document">
+              <div class="issue-sheet-head">
+                <h3>Ask about plans</h3>
+                <button type="button" class="issue-sheet-close" id="issue-qa-close" aria-label="Close">
+                  <i data-lucide="x"></i>
+                </button>
+              </div>
+              <div class="issue-sheet-body" id="issue-qa-messages">
+                <div class="issue-chat-msg">
+                  Hi! Ask anything about coverage, exclusions, or EMI — example answers are instant for this demo.
+                </div>
+              </div>
+              <div class="issue-sheet-body" style="padding-top: 0">
+                <div class="issue-chat-input-row">
+                  <input class="input-field" type="text" id="issue-qa-input" placeholder="e.g. Is liquid damage covered?" />
+                  <button type="button" class="primary-button" id="issue-qa-send">Send</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compare sheet -->
+          <div class="issue-sheet" id="issue-compare-sheet" aria-hidden="true">
+            <div class="issue-sheet-panel">
+              <div class="issue-sheet-head">
+                <h3>Compare plans</h3>
+                <button type="button" class="issue-sheet-close" id="issue-compare-close" aria-label="Close">
+                  <i data-lucide="x"></i>
+                </button>
+              </div>
+              <div class="issue-sheet-body">
+                <table class="compare-table" id="issue-compare-table">
+                  <thead>
+                    <tr>
+                      <th>Feature</th>
+                      <th id="issue-cmp-a">Plan A</th>
+                      <th id="issue-cmp-b">Plan B</th>
+                    </tr>
+                  </thead>
+                  <tbody id="issue-compare-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="app-brand-footer" role="contentinfo">
+          <span class="app-brand-footer-label">Powered by</span>
+          <img
+            class="app-brand-footer-acko"
+            src="../media/MPOS/Acko%20Logo.png"
+            alt="Acko"
+            width="100"
+            height="20"
+          />
+        </footer>
+
+        <!-- Single fixed bottom navigation -->
+        <nav class="bottom-nav bottom-nav-fixed">
+          <div class="column">
+            <span><i data-lucide="house"></i></span>
+            <span>Home</span>
+          </div>
+          <div class="column text-muted">
+            <span><i data-lucide="plus"></i></span>
+            <span>Sell</span>
+          </div>
+          <div class="column text-muted">
+            <span><i data-lucide="chart-column"></i></span>
+            <span>Earnings</span>
+          </div>
+          <div class="column text-muted">
+            <span><i data-lucide="users"></i></span>
+            <span>Team</span>
+          </div>
+        </nav>
+      </section>
+    </main>
+    <script>
+      (function () {
+        var ISSUE_PLANS = [
+          {
+            id: "tp2y",
+            name: "Total Protection 2Y",
+            total: 1799,
+            months: 24,
+            covered: ["Accidental & liquid damage", "Screen / back glass crack", "Theft with FIR"],
+            notCovered: ["Cosmetic scratches", "Battery wear", "Loss without theft proof"],
+            compare: { accidental: true, liquid: true, screen: true, theft: true, extended: true }
+          },
+          {
+            id: "ald1y",
+            name: "ALD + Liquid 1Y",
+            total: 899,
+            months: 12,
+            covered: ["Accidental drops", "Liquid ingress", "Authorized repairs"],
+            notCovered: ["Theft", "Standalone screen-only event", "Unauthorized repairs"],
+            compare: { accidental: true, liquid: true, screen: false, theft: false, extended: false }
+          },
+          {
+            id: "scr1y",
+            name: "Screen Protect 1Y",
+            total: 449,
+            months: 6,
+            covered: ["Cracked front glass (once)", "Lab-approved replacement"],
+            notCovered: ["Back panel", "Water damage", "Theft or loss"],
+            compare: { accidental: false, liquid: false, screen: true, theft: false, extended: false }
+          }
+        ];
+
+        var COMPARE_LABELS = [
+          { key: "accidental", label: "Accidental damage" },
+          { key: "liquid", label: "Liquid damage" },
+          { key: "screen", label: "Screen / glass" },
+          { key: "theft", label: "Theft cover" },
+          { key: "extended", label: "Extended protection bundle" }
+        ];
+
+        var overlay = document.getElementById("issue-flow-overlay");
+        var stepIndicator = document.getElementById("issue-flow-step-indicator");
+        var panels = document.querySelectorAll(".issue-panel");
+        var step = 1;
+        var selectedPlanId = null;
+        var compareMode = false;
+        var compareIds = [];
+        var priceMode = "emi";
+        var customerPayMode = "total";
+
+        function fmtRupee(n) {
+          return "₹" + n.toLocaleString("en-IN");
+        }
+
+        function planById(id) {
+          return ISSUE_PLANS.find(function (p) {
+            return p.id === id;
+          });
+        }
+
+        function monthlyEmi(p) {
+          return Math.ceil(p.total / p.months);
+        }
+
+        function pricePrimary(p) {
+          if (priceMode === "total") {
+            return fmtRupee(p.total);
+          }
+          return fmtRupee(monthlyEmi(p)) + "/mo";
+        }
+
+        function priceSecondary(p) {
+          if (priceMode === "total") {
+            return "One-time · " + p.months + " mo equivalent EMI available";
+          }
+          return p.months + " × " + fmtRupee(monthlyEmi(p)) + " ≈ " + fmtRupee(p.total) + " total";
+        }
+
+        function setStep(n) {
+          step = n;
+          panels.forEach(function (el) {
+            el.classList.toggle("is-active", Number(el.getAttribute("data-issue-step")) === n);
+          });
+          stepIndicator.textContent = "Step " + n + " of 6";
+          overlay.setAttribute("aria-hidden", "false");
+          if (n === 3) {
+            renderPlans();
+            setCompareUi();
+          }
+          if (n === 4) {
+            customerPayMode = priceMode === "emi" ? "emi" : "total";
+            syncCustomerPayToggle();
+            updateCustomerStepPricing();
+          }
+          if (n === 5) {
+            updatePaymentStepPricing();
+          }
+          lucide.createIcons();
+        }
+
+        function syncCustomerPayToggle() {
+          document.querySelectorAll("#issue-customer-pay-toggle [data-cust-pay]").forEach(function (btn) {
+            btn.classList.toggle("is-active", btn.getAttribute("data-cust-pay") === customerPayMode);
+          });
+        }
+
+        function updateCustomerStepPricing() {
+          var p = planById(selectedPlanId);
+          var primary = document.getElementById("issue-customer-price");
+          var sub = document.getElementById("issue-customer-price-sub");
+          if (!p || !primary || !sub) return;
+          if (customerPayMode === "emi") {
+            primary.textContent = fmtRupee(monthlyEmi(p)) + "/mo";
+            sub.textContent =
+              "EMI schedule · " +
+              p.months +
+              " instalments · Total premium " +
+              fmtRupee(p.total);
+          } else {
+            primary.textContent = fmtRupee(p.total);
+            sub.textContent = "One-time payment · full premium upfront";
+          }
+        }
+
+        function updatePaymentStepPricing() {
+          var p = planById(selectedPlanId);
+          var amtEl = document.getElementById("issue-pay-amount");
+          var lineEl = document.getElementById("issue-pay-plan-line");
+          var headEl = document.getElementById("issue-pay-heading");
+          if (!p || !amtEl || !lineEl) return;
+          if (customerPayMode === "emi") {
+            amtEl.textContent = fmtRupee(monthlyEmi(p));
+            lineEl.textContent = p.name + " · First EMI · " + p.months + "-month schedule";
+            if (headEl) headEl.textContent = "First EMI due";
+          } else {
+            amtEl.textContent = fmtRupee(p.total);
+            lineEl.textContent = p.name + " · Full premium · instant policy";
+            if (headEl) headEl.textContent = "Amount payable";
+          }
+        }
+
+        function openFlow() {
+          overlay.classList.add("is-open");
+          overlay.setAttribute("aria-hidden", "false");
+          compareMode = false;
+          compareIds = [];
+          selectedPlanId = null;
+          priceMode = "emi";
+          document.getElementById("issue-ocr-status").value = "";
+          document.getElementById("issue-device-model").textContent = "—";
+          document.getElementById("issue-device-imei").textContent = "—";
+          document.getElementById("issue-cust-phone").value = "";
+          document.getElementById("issue-cust-email").value = "";
+          document.getElementById("issue-manual-imei").value = "";
+          customerPayMode = "total";
+          syncPriceToggle();
+          syncCustomerPayToggle();
+          setCompareUi();
+          setStep(1);
+          lucide.createIcons();
+        }
+
+        function closeFlow() {
+          overlay.classList.remove("is-open");
+          overlay.setAttribute("aria-hidden", "true");
+          closeSheets();
+        }
+
+        function goBack() {
+          if (step <= 1) {
+            closeFlow();
+            return;
+          }
+          setStep(step - 1);
+        }
+
+        function renderPlans() {
+          var stack = document.getElementById("issue-plan-stack");
+          stack.innerHTML = ISSUE_PLANS.map(function (plan) {
+            var picked = compareIds.indexOf(plan.id) !== -1;
+            var covered = plan.covered
+              .map(function (line) {
+                return (
+                  "<li><i data-lucide=\"check\"></i><span>" +
+                  line +
+                  "</span></li>"
+                );
+              })
+              .join("");
+            var notcov = plan.notCovered
+              .map(function (line) {
+                return (
+                  "<li><i data-lucide=\"x\"></i><span>" +
+                  line +
+                  "</span></li>"
+                );
+              })
+              .join("");
+            var pickClass = compareMode && picked ? " is-compare-picked" : "";
+            var actions = compareMode
+              ? "<p class=\"issue-plan-compare-hint\">Tap card to " +
+                (picked ? "remove from" : "add to") +
+                " comparison (max 2)</p>"
+              : "<button type=\"button\" class=\"primary-button issue-plan-select\" data-plan-id=\"" +
+                plan.id +
+                "\">Select plan</button>";
+
+            return (
+              '<article class="plan-card' +
+              pickClass +
+              '" data-plan-id="' +
+              plan.id +
+              '">' +
+              '<div class="plan-card-head">' +
+              "<div>" +
+              "<h3>" +
+              plan.name +
+              "</h3>" +
+              '<p class="section-subtitle issue-plan-tagline">' +
+              (compareMode ? "Comparison pick" : "Retail eligible") +
+              "</p>" +
+              "</div>" +
+              '<div class="plan-price-line">' +
+              "<strong class=\"plan-price-primary\">" +
+              pricePrimary(plan) +
+              "</strong>" +
+              '<span class="plan-price-sub">' +
+              priceSecondary(plan) +
+              "</span>" +
+              "</div>" +
+              "</div>" +
+              '<div class="plan-coverage-split">' +
+              '<div class="plan-covered">' +
+              "<h4>Covered</h4>" +
+              "<ul>" +
+              covered +
+              "</ul>" +
+              "</div>" +
+              '<div class="plan-not-covered">' +
+              "<h4>Not covered</h4>" +
+              "<ul>" +
+              notcov +
+              "</ul>" +
+              "</div>" +
+              "</div>" +
+              actions +
+              "</article>"
+            );
+          }).join("");
+
+          stack.querySelectorAll(".issue-plan-select").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              selectPlan(btn.getAttribute("data-plan-id"));
+            });
+          });
+
+          stack.querySelectorAll(".plan-card").forEach(function (card) {
+            card.addEventListener("click", function (e) {
+              if (!compareMode) return;
+              if (e.target.closest(".issue-plan-select")) return;
+              toggleComparePick(card.getAttribute("data-plan-id"));
+            });
+          });
+
+          lucide.createIcons();
+        }
+
+        function selectPlan(id) {
+          selectedPlanId = id;
+          var p = planById(id);
+          if (!p) return;
+          document.getElementById("issue-selected-plan-name").textContent = p.name;
+          setStep(4);
+        }
+
+        function toggleComparePick(id) {
+          var ix = compareIds.indexOf(id);
+          if (ix !== -1) {
+            compareIds.splice(ix, 1);
+          } else if (compareIds.length < 2) {
+            compareIds.push(id);
+          } else {
+            compareIds = [compareIds[1], id];
+          }
+          renderPlans();
+          setCompareUi();
+        }
+
+        function setCompareUi() {
+          var hint = document.getElementById("issue-compare-hint");
+          var bar = document.getElementById("issue-compare-bar");
+          var sel = document.getElementById("issue-compare-selection");
+          var btn = document.getElementById("issue-open-compare-sheet");
+          var label = document.getElementById("issue-compare-btn-label");
+          hint.style.display = compareMode ? "block" : "none";
+          bar.classList.toggle("is-visible", compareMode);
+          label.textContent = compareMode ? "Done comparing" : "Compare plans";
+          if (!compareMode) {
+            btn.disabled = true;
+            return;
+          }
+          sel.textContent =
+            compareIds.length === 0
+              ? "Select 2 plans"
+              : compareIds.length === 1
+                ? "1 plan selected — pick one more"
+                : compareIds.map(function (id) {
+                    return planById(id).name;
+                  }).join(" vs ");
+          btn.disabled = compareIds.length !== 2;
+        }
+
+        function syncPriceToggle() {
+          document.querySelectorAll(".issue-plans-price-toggle button[data-price-mode]").forEach(function (b) {
+            b.classList.toggle("is-active", b.getAttribute("data-price-mode") === priceMode);
+          });
+        }
+
+        function buildCompareTable() {
+          if (compareIds.length !== 2) return;
+          var a = planById(compareIds[0]);
+          var b = planById(compareIds[1]);
+          document.getElementById("issue-cmp-a").textContent = a.name;
+          document.getElementById("issue-cmp-b").textContent = b.name;
+          var tbody = document.getElementById("issue-compare-tbody");
+          tbody.innerHTML = COMPARE_LABELS.map(function (row) {
+            var ya = a.compare[row.key] ? "Yes" : "No";
+            var yb = b.compare[row.key] ? "Yes" : "No";
+            return (
+              "<tr><td>" +
+              row.label +
+              "</td><td>" +
+              ya +
+              "</td><td>" +
+              yb +
+              "</td></tr>"
+            );
+          }).join("");
+          tbody.innerHTML +=
+            "<tr><td>Total (demo)</td><td>" +
+            fmtRupee(a.total) +
+            "</td><td>" +
+            fmtRupee(b.total) +
+            "</td></tr>";
+          tbody.innerHTML +=
+            "<tr><td>EMI / mo (" +
+            a.months +
+            " mo)</td><td>" +
+            fmtRupee(monthlyEmi(a)) +
+            "</td><td>" +
+            fmtRupee(monthlyEmi(b)) +
+            "</td></tr>";
+        }
+
+        function openSheet(el) {
+          el.classList.add("is-open");
+          el.setAttribute("aria-hidden", "false");
+        }
+
+        function closeSheets() {
+          document.querySelectorAll(".issue-sheet").forEach(function (el) {
+            el.classList.remove("is-open");
+            el.setAttribute("aria-hidden", "true");
+          });
+        }
+
+        function qaReply(q) {
+          var s = q.toLowerCase();
+          if (/liquid|water/.test(s)) {
+            return "Liquid damage is included on Total Protection and ALD plans; Screen-only excludes liquid.";
+          }
+          if (/emi|month/.test(s)) {
+            return "Toggle Monthly EMI vs Total cost above the plans. EMI divides the premium into equal instalments for the term shown.";
+          }
+          if (/theft|stolen/.test(s)) {
+            return "Theft is covered only on Total Protection (with FIR). Other plans list theft under exclusions.";
+          }
+          if (/screen/.test(s)) {
+            return "Screen Protect covers front glass once; Total Protection also covers back glass and more.";
+          }
+          return "For this sale, check the Covered vs Not covered lists on each card. I can also compare any two plans side by side.";
+        }
+
+        document.getElementById("issue-flow-open").addEventListener("click", openFlow);
+        document.getElementById("issue-flow-back").addEventListener("click", goBack);
+
+        document.getElementById("issue-simulate-ocr").addEventListener("click", function () {
+          document.getElementById("issue-manual-imei").value = "";
+          document.getElementById("issue-ocr-status").value =
+            "OCR: IMEI 86xxxxxxxxxx · Label matched retail box";
+          document.getElementById("issue-device-model").textContent = "Redmi Note 13 Pro 5G";
+          document.getElementById("issue-device-imei").textContent = "864785032118742";
+          setStep(2);
+        });
+
+        document.getElementById("issue-continue-imei").addEventListener("click", function () {
+          var raw = document.getElementById("issue-manual-imei").value.replace(/\D/g, "");
+          if (raw.length !== 15) {
+            alert("Enter a valid 15-digit IMEI.");
+            return;
+          }
+          document.getElementById("issue-ocr-status").value = "Manual entry · IMEI validated";
+          document.getElementById("issue-device-model").textContent = "Redmi Note 13 Pro 5G";
+          document.getElementById("issue-device-imei").textContent = raw;
+          setStep(2);
+        });
+
+        document.getElementById("issue-rescan").addEventListener("click", function () {
+          document.getElementById("issue-ocr-status").value = "";
+          document.getElementById("issue-manual-imei").value = "";
+          setStep(1);
+        });
+
+        document.getElementById("issue-confirm-device").addEventListener("click", function () {
+          setStep(3);
+        });
+
+        document.querySelectorAll(".issue-plans-price-toggle button[data-price-mode]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            priceMode = btn.getAttribute("data-price-mode");
+            syncPriceToggle();
+            renderPlans();
+          });
+        });
+
+        document.querySelectorAll("#issue-customer-pay-toggle [data-cust-pay]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            customerPayMode = btn.getAttribute("data-cust-pay");
+            syncCustomerPayToggle();
+            updateCustomerStepPricing();
+          });
+        });
+
+        document.getElementById("issue-toggle-compare").addEventListener("click", function () {
+          compareMode = !compareMode;
+          if (!compareMode) compareIds = [];
+          renderPlans();
+          setCompareUi();
+        });
+
+        document.getElementById("issue-open-qa").addEventListener("click", function () {
+          openSheet(document.getElementById("issue-qa-sheet"));
+          lucide.createIcons();
+        });
+
+        document.getElementById("issue-qa-close").addEventListener("click", closeSheets);
+
+        document.getElementById("issue-qa-send").addEventListener("click", function () {
+          var input = document.getElementById("issue-qa-input");
+          var wrap = document.getElementById("issue-qa-messages");
+          var q = input.value.trim();
+          if (!q) return;
+          var userEl = document.createElement("div");
+          userEl.className = "issue-chat-msg user";
+          userEl.textContent = q;
+          wrap.appendChild(userEl);
+          var bot = document.createElement("div");
+          bot.className = "issue-chat-msg";
+          bot.textContent = qaReply(q);
+          wrap.appendChild(bot);
+          input.value = "";
+          wrap.scrollTop = wrap.scrollHeight;
+          lucide.createIcons();
+        });
+
+        document.getElementById("issue-open-compare-sheet").addEventListener("click", function () {
+          buildCompareTable();
+          openSheet(document.getElementById("issue-compare-sheet"));
+          lucide.createIcons();
+        });
+
+        document.getElementById("issue-compare-close").addEventListener("click", closeSheets);
+
+        document.getElementById("issue-customer-continue").addEventListener("click", function () {
+          var phone = document.getElementById("issue-cust-phone").value.replace(/\D/g, "");
+          var email = document.getElementById("issue-cust-email").value.trim();
+          if (phone.length !== 10) {
+            alert("Enter a valid 10-digit mobile number.");
+            return;
+          }
+          if (!email || email.indexOf("@") === -1) {
+            alert("Enter a valid email.");
+            return;
+          }
+          setStep(5);
+        });
+
+        document.getElementById("issue-pay-cancel").addEventListener("click", function () {
+          setStep(4);
+        });
+
+        document.getElementById("issue-pay-now").addEventListener("click", function () {
+          document.getElementById("issue-policy-id").textContent =
+            "POL-2026-" + String(Math.floor(10000 + Math.random() * 89999));
+          setStep(6);
+        });
+
+        document.getElementById("issue-share-pdf").addEventListener("click", function () {
+          alert("Demo: Policy PDF shared via default share sheet.");
+        });
+
+        document.getElementById("issue-share-wa").addEventListener("click", function () {
+          alert("Demo: Opens WhatsApp with policy link.");
+        });
+
+        document.getElementById("issue-done").addEventListener("click", closeFlow);
+
+        document.getElementById("issue-qa-sheet").addEventListener("click", function (e) {
+          if (e.target === this) closeSheets();
+        });
+        document.getElementById("issue-compare-sheet").addEventListener("click", function (e) {
+          if (e.target === this) closeSheets();
+        });
+      })();
+
+      lucide.createIcons();
+    </script>
+  </body>
+</html>

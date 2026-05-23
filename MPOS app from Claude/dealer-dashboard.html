@@ -1,0 +1,1751 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MPOS Dealer Dashboard</title>
+    <link rel="stylesheet" href="./design-system.css" />
+    <style>
+      /* Tablet shell layout; surfaces/typography align with design-system.css (phone-shell, app-status-bar, .card) */
+      .dealer-app {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: var(--app-bg);
+        color: var(--text-primary);
+      }
+
+      .dealer-app-bg {
+        /* Same treatment as .desktop-stage */
+        background: radial-gradient(circle at top, #101218 0%, var(--app-bg) 55%);
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .dealer-layout-wrap {
+        --dealer-header-offset: 60px;
+        width: 100%;
+        max-width: 1280px;
+        min-width: 320px;
+        margin: 0 auto;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        padding: 0 var(--space-16);
+        box-sizing: border-box;
+      }
+
+      /* Top bar: chip | centered search | wallet + actions */
+      .dealer-top-header {
+        flex-shrink: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(240px, 2fr) minmax(0, 1fr);
+        align-items: center;
+        gap: var(--space-12) var(--space-16);
+        min-height: var(--dealer-header-offset);
+        padding: var(--space-10) 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        background: rgba(7, 8, 11, 0.96);
+        color: var(--text-strong);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+
+      .dealer-top-header__left {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--space-12);
+        min-width: 0;
+        justify-self: start;
+      }
+
+      .dealer-top-header .header-chip-logo {
+        height: 18px;
+        width: auto;
+        display: block;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+
+      .dealer-brand-footer {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-10);
+        padding: var(--space-12) var(--space-16);
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        background: rgba(7, 8, 11, 0.85);
+      }
+
+      .dealer-brand-footer .dealer-powered-label {
+        font-size: var(--font-11);
+        color: var(--text-muted);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .dealer-brand-footer img {
+        height: 22px;
+        width: auto;
+        object-fit: contain;
+      }
+
+      /* Segmented control: secondary-button surfaces, compact — always one row */
+      .dealer-date-filter {
+        display: inline-flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: var(--space-4);
+        padding: var(--space-4);
+        border-radius: var(--radius-md);
+        background: #171a20;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        box-shadow: var(--shadow-soft-inset);
+      }
+
+      .dealer-date-filter button {
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        padding: var(--space-6) var(--space-10);
+        font-family: inherit;
+        font-size: var(--font-12);
+        font-weight: var(--weight-semibold);
+        line-height: 1;
+        cursor: pointer;
+        background: transparent;
+        color: var(--text-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .dealer-date-filter button:hover {
+        color: var(--text-primary);
+      }
+
+      .dealer-date-filter button.is-active {
+        background: #252933;
+        color: var(--text-primary);
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      }
+
+      /* Centered header search */
+      .dealer-top-header__center {
+        justify-self: center;
+        width: 100%;
+        max-width: 520px;
+        min-width: 0;
+      }
+
+      .dealer-top-header__center .dealer-search {
+        width: 100%;
+        max-width: none;
+      }
+
+      .dealer-top-header__center .dealer-search .input-field {
+        width: 100%;
+        font-size: var(--font-13);
+      }
+
+      .dealer-search--with-icon {
+        position: relative;
+      }
+
+      .dealer-search--with-icon .input-field {
+        padding-left: 40px;
+      }
+
+      .dealer-search-lens {
+        position: absolute;
+        left: var(--space-12);
+        top: 50%;
+        transform: translateY(-50%);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        color: var(--text-muted);
+      }
+
+      .dealer-search-lens i {
+        width: 16px;
+        height: 16px;
+      }
+
+      .dealer-top-header__center .dealer-search .input-field::placeholder {
+        font-size: var(--font-12);
+        color: var(--text-muted);
+        opacity: 1;
+      }
+
+      .dealer-top-header__right {
+        justify-self: end;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-8);
+        flex-shrink: 0;
+      }
+
+      .dealer-wallet-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-8);
+        padding: var(--space-4) var(--space-10) var(--space-4) var(--space-8);
+        border-radius: var(--radius-md);
+        background: #232733;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        text-decoration: none;
+        color: inherit;
+        transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+      }
+
+      .dealer-wallet-pill:hover {
+        background: #2a3140;
+        border-color: rgba(255, 255, 255, 0.12);
+        transform: translateY(-1px);
+      }
+
+      .dealer-wallet-pill__icon {
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-sm);
+        background: rgba(39, 110, 241, 0.14);
+        border: 1px solid rgba(95, 149, 255, 0.28);
+        color: var(--color-accent);
+        flex-shrink: 0;
+      }
+
+      .dealer-wallet-pill__icon i {
+        width: 15px;
+        height: 15px;
+      }
+
+      .dealer-wallet-pill__meta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1px;
+        min-width: 0;
+      }
+
+      .dealer-wallet-pill__label {
+        font-size: var(--font-11);
+        font-weight: var(--weight-medium);
+        color: var(--text-muted);
+        line-height: 1.2;
+      }
+
+      .dealer-wallet-pill__value {
+        font-size: var(--font-13);
+        font-weight: var(--weight-semibold);
+        color: var(--text-strong);
+        letter-spacing: 0.02em;
+        line-height: 1.2;
+      }
+
+      /* Three columns: sidebar | scrollable primary | right panel */
+      .dealer-columns {
+        flex: 1;
+        display: flex;
+        min-height: 0;
+        gap: 0;
+      }
+
+      .dealer-sidebar {
+        width: 220px;
+        flex-shrink: 0;
+        padding: var(--space-16) var(--space-12) var(--space-24) 0;
+        border-right: 1px solid #1a1d24;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-6);
+        position: sticky;
+        top: var(--dealer-header-offset);
+        align-self: flex-start;
+        max-height: calc(100vh - var(--dealer-header-offset));
+        overflow-y: auto;
+      }
+
+      /* Nav rows: leaderboard-item surface + radius-lg */
+      .dealer-nav-link {
+        display: block;
+        padding: var(--space-10) var(--space-12);
+        border-radius: var(--radius-lg);
+        font-size: var(--font-14);
+        font-weight: var(--weight-medium);
+        color: var(--text-muted);
+        text-decoration: none;
+        border: 0;
+        background: transparent;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      .dealer-nav-link:hover {
+        background: #141821;
+        color: var(--text-primary);
+      }
+
+      .dealer-nav-link.is-active {
+        background: #141821;
+        color: var(--text-primary);
+        font-weight: var(--weight-semibold);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      }
+
+      .dealer-sidebar-quick {
+        margin-top: var(--space-10);
+        padding: var(--space-10) var(--space-8);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--radius-lg);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+      }
+
+      .dealer-sidebar-quick-title {
+        margin: 0 0 var(--space-6) var(--space-4);
+        font-size: var(--font-11);
+        font-weight: var(--weight-semibold);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .dealer-sidebar-qlink {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-8);
+        padding: var(--space-8) var(--space-12);
+        border-radius: var(--radius-md);
+        font-size: var(--font-13);
+        font-weight: var(--weight-medium);
+        color: var(--text-secondary);
+        text-decoration: none;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      .dealer-sidebar-qlink:hover {
+        background: #141821;
+        color: var(--text-primary);
+      }
+
+      .dealer-sidebar-qlink .badge {
+        flex-shrink: 0;
+        height: 20px;
+        padding: 0 var(--space-6);
+        font-size: var(--font-11);
+      }
+
+      /* Primary column: same vertical rhythm as .app-scroll */
+      .dealer-primary {
+        flex: 1;
+        min-width: 0;
+        overflow-y: auto;
+        padding: var(--space-16) var(--space-20) var(--space-32) var(--space-20);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-16);
+      }
+
+      .dealer-placeholder-section {
+        padding: var(--space-12) 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .dealer-placeholder-section:last-child {
+        border-bottom: 0;
+      }
+
+      /* Right rail: no extra tint — same canvas as main; divider matches phone-shell */
+      .dealer-right-panel {
+        width: 340px;
+        flex-shrink: 0;
+        border-left: 1px solid #1a1d24;
+        padding: var(--space-16) 0 var(--space-24) var(--space-20);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-16);
+        position: sticky;
+        top: var(--dealer-header-offset);
+        align-self: flex-start;
+        max-height: calc(100vh - var(--dealer-header-offset));
+        overflow-y: auto;
+      }
+
+      .dealer-right-panel .card-header:only-child {
+        margin-bottom: 0;
+      }
+
+      .dealer-right-card {
+        padding: var(--space-16);
+      }
+
+      .dealer-right-card .card-header {
+        margin-bottom: var(--space-12);
+      }
+
+      .dealer-right-card .card-header .section-subtitle {
+        margin-top: var(--space-4);
+      }
+
+      .dealer-right-primary {
+        border: 1px solid rgba(39, 110, 241, 0.24);
+        box-shadow:
+          var(--shadow-card),
+          inset 0 0 0 1px rgba(95, 149, 255, 0.06);
+        padding: var(--space-20);
+      }
+
+      .dealer-right-primary .card-header {
+        margin-bottom: var(--space-16);
+      }
+
+      .dealer-right-primary .section-subtitle {
+        margin-top: var(--space-6);
+      }
+
+      /* IMEI row: match long-dashboard — input + trailing scan control */
+      .dealer-right-panel .input-with-icon .input-field {
+        height: 44px;
+        font-size: var(--font-14);
+      }
+
+      .dealer-right-panel .input-with-icon button.input-trailing-icon {
+        border: 0;
+        cursor: pointer;
+        font: inherit;
+        padding: 0;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      .dealer-right-panel .input-with-icon button.input-trailing-icon:hover {
+        background: #2f3540;
+        color: var(--color-accent);
+      }
+
+      .dealer-right-panel .input-with-icon button.input-trailing-icon:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--accent-soft);
+      }
+
+      .dealer-form-grid {
+        display: grid;
+        gap: var(--space-14);
+      }
+
+      .dealer-form-grid .input-field {
+        height: 44px;
+        font-size: var(--font-14);
+      }
+
+      .dealer-right-actions {
+        display: grid;
+        gap: var(--space-10);
+        margin-top: var(--space-10);
+      }
+
+      .dealer-right-actions .primary-button,
+      .dealer-right-actions .secondary-button {
+        min-height: 44px;
+        width: 100%;
+        justify-content: center;
+      }
+
+      /* Next Best Action — blue surface from design-system .card-accent */
+      .dealer-right-panel .card-accent.dealer-right-card {
+        border: 0;
+        box-shadow: 0 10px 28px rgba(5, 24, 58, 0.45);
+      }
+
+      .dealer-right-panel .card-accent .section-title {
+        color: #eaf2ff;
+      }
+
+      .dealer-right-panel .card-accent .section-subtitle {
+        color: rgba(231, 239, 255, 0.78);
+      }
+
+      .dealer-right-panel .card-accent .kpi-secondary,
+      .dealer-right-panel .card-accent .kpi-secondary--emphasis {
+        color: rgba(231, 239, 255, 0.88);
+      }
+
+      .dealer-right-panel .card-accent .kpi-meta-label {
+        color: rgba(231, 239, 255, 0.65);
+      }
+
+      .dealer-right-panel .card-accent .kpi-meta-value {
+        color: #fff;
+      }
+
+      .dealer-right-panel .card-accent .dealer-nba-impact .kpi-meta-item {
+        background: rgba(8, 20, 45, 0.45);
+        border: 1px solid rgba(167, 197, 255, 0.22);
+      }
+
+      /* KPI / card header icons — blue with soft glow */
+      .dealer-primary .kpi-icon-chip,
+      .dealer-right-panel .kpi-icon-chip {
+        background: rgba(39, 110, 241, 0.14);
+        border: 1px solid rgba(95, 149, 255, 0.32);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.06),
+          0 0 14px rgba(39, 110, 241, 0.2);
+      }
+
+      .dealer-primary .kpi-icon-chip i,
+      .dealer-right-panel .kpi-icon-chip i {
+        color: var(--color-accent);
+        filter: drop-shadow(0 0 5px rgba(39, 110, 241, 0.45));
+      }
+
+      .dealer-right-panel .card-accent .kpi-icon-chip {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(200, 220, 255, 0.32);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.1),
+          0 0 14px rgba(130, 175, 255, 0.28);
+      }
+
+      .dealer-right-panel .card-accent .kpi-icon-chip i {
+        color: #e3edff;
+        filter: drop-shadow(0 0 6px rgba(200, 220, 255, 0.45));
+      }
+
+      .dealer-store-health-head {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: nowrap;
+      }
+
+      .dealer-store-health-head > div:first-child {
+        min-width: 0;
+      }
+
+      .dealer-store-health-head .dealer-date-filter {
+        flex-shrink: 0;
+      }
+
+      @media (max-width: 720px) {
+        .dealer-store-health-head {
+          flex-wrap: wrap;
+        }
+
+        .dealer-store-health-head .dealer-date-filter {
+          width: 100%;
+          justify-content: flex-start;
+        }
+      }
+
+      .dealer-right-link {
+        font-size: var(--font-12);
+        color: var(--text-secondary);
+        font-weight: var(--weight-medium);
+        text-decoration: none;
+      }
+
+      .dealer-right-link:hover {
+        color: var(--text-strong);
+      }
+
+      .dealer-notify {
+        position: relative;
+      }
+
+      .dealer-notify-panel {
+        position: absolute;
+        top: calc(100% + var(--space-8));
+        right: 0;
+        width: min(340px, calc(100vw - 32px));
+        padding: var(--space-12);
+        border-radius: var(--radius-lg);
+        background: #0f1219;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: var(--shadow-card);
+        z-index: 30;
+      }
+
+      .dealer-notify-panel .dealer-notify-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-8);
+        margin-bottom: var(--space-10);
+      }
+
+      .dealer-notify-panel .dealer-notify-heading .section-title {
+        font-size: var(--font-14);
+        margin: 0;
+      }
+
+      .dealer-alert-list {
+        display: grid;
+        gap: var(--space-8);
+      }
+
+      .dealer-alert-item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: var(--space-8);
+        align-items: center;
+        padding: var(--space-8) var(--space-10);
+        border-radius: var(--radius-md);
+        background: #141821;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .dealer-alert-item p {
+        margin: 0;
+        font-size: var(--font-12);
+        color: var(--text-primary);
+        line-height: 1.35;
+      }
+
+      .dealer-alert-item .dealer-right-link {
+        font-size: var(--font-11);
+        color: #c8d9ff;
+        white-space: nowrap;
+      }
+
+      .dealer-nba-stack {
+        display: grid;
+        gap: var(--space-10);
+      }
+
+      .dealer-nba-stack p {
+        margin: 0;
+      }
+
+      .dealer-nba-impact {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-8);
+      }
+
+      .dealer-nba-impact .kpi-meta-item {
+        padding: var(--space-8) var(--space-10);
+        border-radius: var(--radius-md);
+        background: #141821;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .dealer-nba-action {
+        margin-top: var(--space-4);
+      }
+
+      /* Store Business Health — compact KPI grid (tablet) */
+      .dealer-primary-section {
+        padding-bottom: var(--space-16);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      /* Only the title stack is a column; date filter is a sibling div and must stay row */
+      .dealer-primary-section .section-head > div:first-child {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        min-width: 0;
+      }
+
+      .dealer-primary-section .section-head .dealer-date-filter {
+        display: inline-flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+      }
+
+      .dealer-primary-section .section-subtitle {
+        margin: 0;
+        max-width: 52ch;
+      }
+
+      .dealer-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-12);
+        margin-top: var(--space-12);
+        align-items: stretch;
+      }
+
+      .dealer-kpi-grid .kpi-card {
+        height: 100%;
+      }
+
+      /* Growth Insights — 2-col widgets, same rhythm as KPI cards */
+      .dealer-growth-section {
+        padding-bottom: var(--space-16);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .dealer-growth-section .section-head > div {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        min-width: 0;
+        width: 100%;
+      }
+
+      .dealer-growth-section .section-subtitle {
+        margin: 0;
+        max-width: none;
+        width: 100%;
+      }
+
+      .dealer-growth-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-12);
+        margin-top: var(--space-12);
+        align-items: stretch;
+      }
+
+      .dealer-growth-grid .kpi-card {
+        height: 100%;
+      }
+
+      .dealer-growth-subtitle {
+        margin: calc(var(--space-4) * -1) 0 var(--space-12);
+        font-size: var(--font-13);
+        font-weight: var(--weight-regular);
+        color: var(--text-secondary);
+        line-height: 1.35;
+        max-width: 36ch;
+      }
+
+      .dealer-growth-trend {
+        height: 100px;
+        margin-bottom: var(--space-10);
+      }
+
+      .dealer-growth-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-10) var(--space-16);
+        margin-bottom: var(--space-12);
+      }
+
+      .dealer-growth-legend .legend-item {
+        font-size: var(--font-11);
+      }
+
+      .kpi-insight.dealer-growth-strip-stack {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+      }
+
+      .dealer-growth-strip-stack > p {
+        margin: 0;
+        font-size: var(--font-12);
+        line-height: 1.4;
+      }
+
+      .dealer-growth-strip-lead {
+        font-weight: var(--weight-medium);
+        color: inherit;
+      }
+
+      .dealer-growth-strip-action {
+        font-weight: var(--weight-semibold);
+        color: var(--text-strong);
+      }
+
+      .dealer-growth-strip-impact {
+        font-size: var(--font-11);
+        color: var(--text-muted);
+      }
+
+      .dealer-growth-group {
+        margin-top: var(--space-12);
+        padding-top: var(--space-12);
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .dealer-growth-group:first-of-type {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .dealer-growth-group-title {
+        margin: 0 0 var(--space-10);
+        font-size: var(--font-11);
+        font-weight: var(--weight-semibold);
+        color: var(--text-label);
+        letter-spacing: 0.35px;
+        text-transform: uppercase;
+      }
+
+      .dealer-growth-mini-row {
+        display: grid;
+        grid-template-columns: 4.75rem 1fr 2.25rem;
+        align-items: center;
+        gap: var(--space-8);
+        margin-bottom: var(--space-8);
+      }
+
+      .dealer-growth-mini-row:last-child {
+        margin-bottom: 0;
+      }
+
+      .dealer-growth-mini-label {
+        margin: 0;
+        font-size: var(--font-12);
+        color: var(--text-secondary);
+        line-height: 1.25;
+      }
+
+      .dealer-growth-mini-val {
+        margin: 0;
+        font-size: var(--font-12);
+        font-weight: var(--weight-semibold);
+        color: var(--text-primary);
+        text-align: right;
+      }
+
+      .dealer-growth-progress.progress-bar > span {
+        background: linear-gradient(90deg, #d9732a 0%, #f08a3e 100%);
+      }
+
+      .dealer-growth-section .kpi-main p.kpi-primary.kpi-primary--support.text-warning {
+        color: var(--color-warning);
+      }
+
+      /* Promoter Performance */
+      .dealer-promoter-section {
+        padding-bottom: var(--space-16);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .dealer-promoter-section .section-head > div {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        min-width: 0;
+      }
+
+      .dealer-promoter-section .section-subtitle {
+        margin: 0;
+        max-width: 52ch;
+      }
+
+      .dealer-promo-mini-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--space-8);
+        margin-top: var(--space-10);
+        align-items: stretch;
+      }
+
+      .dealer-promo-mini {
+        min-height: 0;
+      }
+
+      .dealer-promo-mini .kpi-card-body {
+        padding: var(--space-10) var(--space-10) var(--space-8);
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .dealer-promo-mini-metric {
+        margin: 0 0 var(--space-6);
+        font-size: var(--font-18);
+        font-weight: var(--weight-bold);
+        color: var(--text-strong);
+        letter-spacing: -0.3px;
+        line-height: 1.1;
+      }
+
+      .dealer-promo-mini-metric span {
+        display: block;
+        margin-top: var(--space-2);
+        font-size: var(--font-11);
+        font-weight: var(--weight-medium);
+        color: var(--text-muted);
+        letter-spacing: 0.02em;
+        line-height: 1.25;
+      }
+
+      .dealer-promo-mini-metric--risk {
+        color: var(--color-warning);
+      }
+
+      .dealer-promo-mini-metric--risk span {
+        color: var(--text-muted);
+      }
+
+      .dealer-promo-mini .kpi-badge-row {
+        margin-bottom: var(--space-6);
+        margin-top: 0;
+      }
+
+      .dealer-promo-mini .kpi-badge {
+        padding: 3px var(--space-8);
+        font-size: var(--font-11);
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+
+      .dealer-promo-mini-foot {
+        margin-top: auto;
+        padding-top: var(--space-8);
+        margin-bottom: 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        font-size: var(--font-11);
+        color: var(--text-muted);
+        line-height: 1.3;
+      }
+
+      .dealer-promo-table-card {
+        margin-top: var(--space-10);
+        padding: 0;
+        overflow: hidden;
+      }
+
+      .dealer-promo-table-card .card-header {
+        padding: var(--space-12) var(--space-16) 0;
+        margin-bottom: var(--space-6);
+      }
+
+      .dealer-promo-table-card .card-header .section-title {
+        font-size: var(--font-14);
+      }
+
+      .dealer-promo-table-scroll {
+        overflow-x: auto;
+        padding: 0 var(--space-12) var(--space-12);
+      }
+
+      .dealer-promo-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: var(--font-12);
+        table-layout: auto;
+      }
+
+      .dealer-promo-table th {
+        text-align: left;
+        padding: var(--space-4) var(--space-6);
+        font-size: var(--font-11);
+        font-weight: var(--weight-semibold);
+        color: var(--text-label);
+        letter-spacing: 0.35px;
+        text-transform: uppercase;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        background: #141821;
+        white-space: nowrap;
+      }
+
+      .dealer-promo-table td {
+        padding: var(--space-4) var(--space-6);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        vertical-align: middle;
+        color: var(--text-primary);
+      }
+
+      .dealer-promo-table th.dealer-promo-col-status,
+      .dealer-promo-table td.dealer-promo-col-status {
+        width: 1%;
+        white-space: nowrap;
+      }
+
+      .dealer-promo-table th.dealer-promo-col-action,
+      .dealer-promo-table td.dealer-promo-col-action {
+        width: 1%;
+        white-space: nowrap;
+        text-align: right;
+      }
+
+      .dealer-promo-table td.dealer-promo-col-status .badge {
+        white-space: nowrap;
+        height: 22px;
+        padding: 0 var(--space-6);
+        font-size: var(--font-11);
+        line-height: 1;
+        box-sizing: border-box;
+      }
+
+      .dealer-promo-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .dealer-promo-table tbody tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .dealer-promo-table .dealer-promo-name {
+        font-weight: var(--weight-semibold);
+        color: var(--text-strong);
+      }
+
+      .dealer-promo-table .dealer-promo-num {
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .dealer-promo-table .secondary-button {
+        min-height: 28px;
+        padding: var(--space-4) var(--space-8);
+        font-size: var(--font-11);
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+
+      .kpi-insight.neutral.dealer-promoter-footer {
+        margin-top: var(--space-12);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-10);
+        align-items: flex-start;
+      }
+
+      .dealer-promoter-footer-text {
+        margin: 0;
+        font-size: var(--font-12);
+        line-height: 1.45;
+        color: var(--text-secondary);
+      }
+
+      .kpi-insight.neutral.dealer-promoter-footer .secondary-button {
+        min-height: 36px;
+      }
+    </style>
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+  <body>
+    <div class="dealer-app">
+      <div class="dealer-app-bg">
+        <div class="dealer-layout-wrap">
+          <!-- Top header -->
+          <header class="dealer-top-header" aria-label="Dealer dashboard header">
+            <div class="dealer-top-header__left">
+              <span class="header-chip">
+                <img
+                  class="header-chip-logo"
+                  src="../media/MPOS/Xiaomi%20logo.svg"
+                  alt=""
+                  width="72"
+                  height="18"
+                  aria-hidden="true"
+                />
+                Xiaomi · Indiranagar Store
+              </span>
+            </div>
+            <div class="dealer-top-header__center">
+              <div class="dealer-search dealer-search--with-icon">
+                <span class="dealer-search-lens" aria-hidden="true"><i data-lucide="search"></i></span>
+                <input
+                  class="input-field"
+                  id="dealer-header-search"
+                  type="search"
+                  placeholder="Search policies, claims, promoters here."
+                  data-placeholder-idle="Search policies, claims, promoters here."
+                  data-placeholder-active="Type IMEI #, Claim Id, Promoter name"
+                  aria-label="Search policies, claims, and promoters"
+                />
+              </div>
+            </div>
+            <div class="dealer-top-header__right">
+              <a class="dealer-wallet-pill" href="#" aria-label="Wallet balance ₹42,860">
+                <span class="dealer-wallet-pill__icon" aria-hidden="true"><i data-lucide="wallet"></i></span>
+                <span class="dealer-wallet-pill__meta">
+                  <span class="dealer-wallet-pill__label">Balance</span>
+                  <span class="dealer-wallet-pill__value">₹42,860</span>
+                </span>
+              </a>
+              <div class="dealer-notify" data-dealer-notify>
+                <button
+                  class="icon-button"
+                  type="button"
+                  id="dealer-notify-btn"
+                  data-dealer-notify-toggle
+                  aria-expanded="false"
+                  aria-haspopup="true"
+                  aria-controls="dealer-notify-panel"
+                  aria-label="Notifications — Today's alerts"
+                >
+                  <i data-lucide="bell"></i>
+                </button>
+                <div
+                  id="dealer-notify-panel"
+                  class="dealer-notify-panel"
+                  data-dealer-notify-panel
+                  hidden
+                  role="region"
+                  aria-labelledby="dealer-notify-title"
+                >
+                  <div class="dealer-notify-heading">
+                    <h2 class="section-title" id="dealer-notify-title">Today&rsquo;s Alerts</h2>
+                    <span class="kpi-icon-chip" aria-hidden="true"><i data-lucide="bell-ring"></i></span>
+                  </div>
+                  <div class="dealer-alert-list">
+                    <div class="dealer-alert-item">
+                      <p>3 staff approvals pending</p>
+                      <a href="#" class="dealer-right-link">Review</a>
+                    </div>
+                    <div class="dealer-alert-item">
+                      <p>6 claims need documents</p>
+                      <a href="#" class="dealer-right-link">Upload</a>
+                    </div>
+                    <div class="dealer-alert-item">
+                      <p>2 invoices not downloaded</p>
+                      <a href="#" class="dealer-right-link">Download</a>
+                    </div>
+                    <div class="dealer-alert-item">
+                      <p>73 missed attach opportunities</p>
+                      <a href="#" class="dealer-right-link">Create campaign</a>
+                    </div>
+                    <div class="dealer-alert-item">
+                      <p>1 promoter inactive for 7 days</p>
+                      <a href="#" class="dealer-right-link">Nudge</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <button class="icon-button" type="button" aria-label="Profile">
+                <i data-lucide="user-round"></i>
+              </button>
+            </div>
+          </header>
+
+          <!-- Main three-column layout -->
+          <div class="dealer-columns">
+            <!-- Left sidebar -->
+            <aside class="dealer-sidebar" aria-label="Main navigation">
+              <a class="dealer-nav-link is-active" href="#">Overview</a>
+              <a class="dealer-nav-link" href="#">Sales Performance</a>
+              <a class="dealer-nav-link" href="#">Promoters</a>
+              <a class="dealer-nav-link" href="#">Campaigns</a>
+              <a class="dealer-nav-link" href="#">Claims</a>
+              <a class="dealer-nav-link" href="#">Invoices &amp; Reports</a>
+              <a class="dealer-nav-link" href="#">Training</a>
+              <a class="dealer-nav-link" href="#">Support</a>
+              <div class="dealer-sidebar-quick">
+                <p class="dealer-sidebar-quick-title">Quick links</p>
+                <a class="dealer-sidebar-qlink" href="#">
+                  <span>Raise Claim</span>
+                  <span class="badge warning">6 open</span>
+                </a>
+                <a class="dealer-sidebar-qlink" href="#">
+                  <span>Download Invoices</span>
+                  <span class="badge success">Ready</span>
+                </a>
+                <a class="dealer-sidebar-qlink" href="#"><span>View Policies</span></a>
+                <a class="dealer-sidebar-qlink" href="#">
+                  <span>Staff Approvals</span>
+                  <span class="badge warning">3 pending</span>
+                </a>
+              </div>
+            </aside>
+
+            <!-- Primary dashboard column (scrolls) -->
+            <main class="dealer-primary" id="dealer-primary-content" aria-label="Dashboard content">
+              <!-- Primary: Store health (greeting + KPIs) -->
+              <section
+                class="dashboard-section dealer-primary-section"
+                aria-labelledby="store-health-greeting"
+              >
+                <div class="section-head dealer-store-health-head">
+                  <div>
+                    <h2 id="store-health-greeting" class="section-title">Good morning Adarsh</h2>
+                    <p class="section-subtitle">Here is your store health today.</p>
+                  </div>
+                  <div class="dealer-date-filter" role="group" aria-label="Date range">
+                    <button type="button" class="is-active">Today</button>
+                    <button type="button">This Week</button>
+                    <button type="button">This Month</button>
+                  </div>
+                </div>
+
+                <div class="dealer-kpi-grid">
+                  <!-- KPI 1: Policies sold + premium -->
+                  <article class="card kpi-card">
+                    <div class="kpi-card-body">
+                      <div class="kpi-card-header">
+                        <h3 class="kpi-title">Policies Sold + Premium Collected</h3>
+                        <span class="kpi-icon-chip" aria-hidden="true"><i data-lucide="chart-column"></i></span>
+                      </div>
+                      <div class="kpi-main">
+                        <div class="kpi-main-line">
+                          <p class="kpi-primary">184</p>
+                          <p class="kpi-secondary kpi-secondary--emphasis">policies</p>
+                        </div>
+                      </div>
+                      <div class="kpi-badge-row">
+                        <span class="kpi-badge success">+18% vs last week</span>
+                      </div>
+                      <div class="kpi-meta-grid kpi-meta-grid--2">
+                        <div class="kpi-meta-item">
+                          <p class="kpi-meta-label">Today</p>
+                          <p class="kpi-meta-value">32</p>
+                        </div>
+                        <div class="kpi-meta-item">
+                          <p class="kpi-meta-label">Premium collected</p>
+                          <p class="kpi-meta-value">₹6.8L</p>
+                        </div>
+                      </div>
+                    </div>
+                    <p class="kpi-insight neutral">
+                      Best-selling plan: Total Protection 2Y
+                    </p>
+                  </article>
+
+                  <!-- KPI 2: Dealer commission earned -->
+                  <article class="card kpi-card">
+                    <div class="kpi-card-body">
+                      <div class="kpi-card-header">
+                        <h3 class="kpi-title">Dealer Commission Earned</h3>
+                        <span class="kpi-icon-chip" aria-hidden="true"><i data-lucide="wallet"></i></span>
+                      </div>
+                      <div class="kpi-main">
+                        <div class="kpi-main-line">
+                          <p class="kpi-primary">₹42,860</p>
+                        </div>
+                      </div>
+                      <div class="kpi-badge-row">
+                        <span class="kpi-badge success">Healthy</span>
+                      </div>
+                      <div class="kpi-meta-grid kpi-meta-grid--2">
+                        <div class="kpi-meta-item">
+                          <p class="kpi-meta-label">Yesterday</p>
+                          <p class="kpi-meta-value">₹4,120</p>
+                        </div>
+                        <div class="kpi-meta-item">
+                          <p class="kpi-meta-label">Monthly average</p>
+                          <p class="kpi-meta-value">₹38,900</p>
+                        </div>
+                      </div>
+                    </div>
+                    <p class="kpi-insight accent">
+                      Download today&rsquo;s payable report
+                    </p>
+                  </article>
+
+                  <!-- KPI 3: Store attach rate -->
+                  <article class="card kpi-card">
+                    <div class="kpi-card-body">
+                      <div class="kpi-card-header">
+                        <h3 class="kpi-title">Store Attach Rate</h3>
+                        <span class="kpi-icon-chip" aria-hidden="true"><i data-lucide="percent"></i></span>
+                      </div>
+                      <div class="kpi-main">
+                        <div class="kpi-main-line">
+                          <p class="kpi-primary">28.4%</p>
+                        </div>
+                      </div>
+                      <div class="kpi-badge-row">
+                        <span class="kpi-badge success">+4.2% vs last week</span>
+                      </div>
+                      <div class="kpi-meta-grid kpi-meta-grid--2">
+                        <div class="kpi-meta-item">
+                          <p class="kpi-meta-label">District</p>
+                          <p class="kpi-meta-value">24.1%</p>
+                        </div>
+                        <div class="kpi-meta-item">
+                          <p class="kpi-meta-label">Top stores</p>
+                          <p class="kpi-meta-value">36.5%</p>
+                        </div>
+                      </div>
+                    </div>
+                    <p class="kpi-insight warning">
+                      Strong overall, but drops after 6 PM
+                    </p>
+                  </article>
+
+                  <!-- KPI 4: Missed opportunities -->
+                  <article class="card kpi-card">
+                    <div class="kpi-card-body">
+                      <div class="kpi-card-header">
+                        <h3 class="kpi-title">Missed Opportunities</h3>
+                        <span class="kpi-icon-chip" aria-hidden="true"><i data-lucide="target"></i></span>
+                      </div>
+                      <div class="kpi-main">
+                        <div class="kpi-main-line">
+                          <p class="kpi-primary kpi-primary--warning">73</p>
+                          <p class="kpi-secondary kpi-secondary--emphasis">Missed eligible sales</p>
+                        </div>
+                      </div>
+                      <div class="kpi-badge-row">
+                        <span class="kpi-badge warning">₹18.6K margin loss</span>
+                      </div>
+                      <div class="kpi-meta-grid kpi-meta-grid--2">
+                        <div class="kpi-meta-item">
+                          <p class="kpi-meta-label">Peak loss</p>
+                          <p class="kpi-meta-value">6–9 PM</p>
+                        </div>
+                        <div class="kpi-meta-item">
+                          <p class="kpi-meta-label">Cause</p>
+                          <p class="kpi-meta-value">No pitch</p>
+                        </div>
+                      </div>
+                    </div>
+                    <p class="kpi-insight danger">
+                      Create a recovery campaign
+                    </p>
+                  </article>
+                </div>
+              </section>
+
+              <!-- Primary: Growth Insights -->
+              <section
+                class="dashboard-section dealer-growth-section"
+                aria-labelledby="growth-insights-title"
+              >
+                <div class="section-head">
+                  <div>
+                    <h2 id="growth-insights-title" class="section-title">Growth Insights</h2>
+                    <p class="section-subtitle">
+                      Understand where attach rate is growing, dropping, and leaking margin.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="dealer-growth-grid">
+                  <!-- Widget 1: Attach Rate Trend -->
+                  <article class="card kpi-card">
+                    <div class="kpi-card-body">
+                      <div class="kpi-card-header">
+                        <h3 class="kpi-title">Attach Rate Trend</h3>
+                        <span class="kpi-icon-chip" aria-hidden="true"><i data-lucide="trending-up"></i></span>
+                      </div>
+                      <p class="dealer-growth-subtitle">Store vs district vs brand average</p>
+                      <div
+                        class="trend-chart dealer-growth-trend"
+                        role="img"
+                        aria-label="Attach rate over five periods: store, district, and brand"
+                      >
+                        <svg viewBox="0 0 300 84" preserveAspectRatio="none" aria-hidden="true">
+                          <polyline
+                            points="0,62 75,54 150,48 225,38 300,30"
+                            fill="none"
+                            stroke="#5f95ff"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                          <polyline
+                            points="0,66 75,60 150,54 225,48 300,47"
+                            fill="none"
+                            stroke="#6bdb9a"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            opacity="0.95"
+                          />
+                          <polyline
+                            points="0,44 75,38 150,32 225,26 300,20"
+                            fill="none"
+                            stroke="#f0a060"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
+                      </div>
+                      <div class="dealer-growth-legend">
+                        <div class="legend-item">
+                          <span class="legend-dot" style="background: #5f95ff"></span>
+                          <span>Store</span>
+                        </div>
+                        <div class="legend-item">
+                          <span class="legend-dot" style="background: #6bdb9a"></span>
+                          <span>District Avg</span>
+                        </div>
+                        <div class="legend-item">
+                          <span class="legend-dot" style="background: #f0a060"></span>
+                          <span>Brand Avg</span>
+                        </div>
+                      </div>
+                      <div class="kpi-meta-grid">
+                        <div class="kpi-meta-item">
+                          <p class="kpi-meta-label">Store latest</p>
+                          <p class="kpi-meta-value">28.4%</p>
+                        </div>
+                        <div class="kpi-meta-item">
+                          <p class="kpi-meta-label">District latest</p>
+                          <p class="kpi-meta-value">24.1%</p>
+                        </div>
+                        <div class="kpi-meta-item">
+                          <p class="kpi-meta-label">Brand latest</p>
+                          <p class="kpi-meta-value">30%</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="kpi-insight warning dealer-growth-strip-stack">
+                      <p class="dealer-growth-strip-lead">
+                        Strong overall, but attach rate drops after 6 PM.
+                      </p>
+                      <p class="dealer-growth-strip-action">
+                        Assign one seller to billing counter from 6–9 PM.
+                      </p>
+                      <p class="dealer-growth-strip-impact">
+                        Expected impact: +22 policies · +₹5.8K retained margin
+                      </p>
+                    </div>
+                  </article>
+
+                  <!-- Widget 2: Missed Opportunity Breakdown -->
+                  <article class="card kpi-card">
+                    <div class="kpi-card-body">
+                      <div class="kpi-card-header">
+                        <h3 class="kpi-title">Where are we losing sales?</h3>
+                        <span class="kpi-icon-chip" aria-hidden="true"><i data-lucide="funnel"></i></span>
+                      </div>
+                      <div class="kpi-main">
+                        <div class="kpi-main-line">
+                          <p class="kpi-primary kpi-primary--warning">73</p>
+                          <p class="kpi-secondary kpi-secondary--emphasis">missed eligible sales</p>
+                        </div>
+                        <div class="kpi-main-line">
+                          <p class="kpi-primary kpi-primary--support text-warning">₹18.6K</p>
+                          <p class="kpi-secondary kpi-secondary--emphasis">estimated margin loss</p>
+                        </div>
+                      </div>
+                      <div class="kpi-badge-row">
+                        <span class="kpi-badge warning">Peak loss window · 6–9 PM</span>
+                      </div>
+
+                      <div class="dealer-growth-group">
+                        <p class="dealer-growth-group-title">By time</p>
+                        <div class="dealer-growth-mini-row">
+                          <p class="dealer-growth-mini-label">6–9 PM</p>
+                          <div class="progress-bar dealer-growth-progress">
+                            <span style="width: 42%"></span>
+                          </div>
+                          <p class="dealer-growth-mini-val">31</p>
+                        </div>
+                        <div class="dealer-growth-mini-row">
+                          <p class="dealer-growth-mini-label">3–6 PM</p>
+                          <div class="progress-bar dealer-growth-progress">
+                            <span style="width: 25%"></span>
+                          </div>
+                          <p class="dealer-growth-mini-val">18</p>
+                        </div>
+                        <div class="dealer-growth-mini-row">
+                          <p class="dealer-growth-mini-label">12–3 PM</p>
+                          <div class="progress-bar dealer-growth-progress">
+                            <span style="width: 19%"></span>
+                          </div>
+                          <p class="dealer-growth-mini-val">14</p>
+                        </div>
+                      </div>
+
+                      <div class="dealer-growth-group">
+                        <p class="dealer-growth-group-title">By model</p>
+                        <div class="dealer-growth-mini-row">
+                          <p class="dealer-growth-mini-label">Redmi Note 13</p>
+                          <div class="progress-bar dealer-growth-progress">
+                            <span style="width: 30%"></span>
+                          </div>
+                          <p class="dealer-growth-mini-val">22</p>
+                        </div>
+                        <div class="dealer-growth-mini-row">
+                          <p class="dealer-growth-mini-label">Poco X6</p>
+                          <div class="progress-bar dealer-growth-progress">
+                            <span style="width: 22%"></span>
+                          </div>
+                          <p class="dealer-growth-mini-val">16</p>
+                        </div>
+                        <div class="dealer-growth-mini-row">
+                          <p class="dealer-growth-mini-label">Xiaomi 14</p>
+                          <div class="progress-bar dealer-growth-progress">
+                            <span style="width: 15%"></span>
+                          </div>
+                          <p class="dealer-growth-mini-val">11</p>
+                        </div>
+                      </div>
+                    </div>
+                    <p class="kpi-insight warning">Create recovery campaign</p>
+                  </article>
+                </div>
+              </section>
+
+              <!-- Primary: Sales & Plan Mix (placeholder) -->
+              <section class="dealer-placeholder-section dashboard-section" aria-labelledby="ph-sales-mix">
+                <h2 id="ph-sales-mix" class="section-title">Sales &amp; Plan Mix</h2>
+              </section>
+
+              <!-- Primary: Promoter Performance -->
+              <section
+                class="dashboard-section dealer-promoter-section"
+                aria-labelledby="promoter-performance-title"
+              >
+                <div class="section-head">
+                  <div>
+                    <h2 id="promoter-performance-title" class="section-title">Promoter Performance</h2>
+                    <p class="section-subtitle">
+                      Track seller productivity, attach quality, and coaching opportunities.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Summary: 4 compact mini KPI cards (same kpi-card + badge + foot rhythm) -->
+                <div class="dealer-promo-mini-grid">
+                  <article class="card kpi-card dealer-promo-mini">
+                    <div class="kpi-card-body">
+                      <p class="dealer-promo-mini-metric">
+                        9 / 12 <span>Active Today</span>
+                      </p>
+                      <div class="kpi-badge-row">
+                        <span class="kpi-badge success">Live</span>
+                      </div>
+                      <p class="dealer-promo-mini-foot">2 late check-ins</p>
+                    </div>
+                  </article>
+                  <article class="card kpi-card dealer-promo-mini">
+                    <div class="kpi-card-body">
+                      <p class="dealer-promo-mini-metric">
+                        3 <span>Need Attention</span>
+                      </p>
+                      <div class="kpi-badge-row">
+                        <span class="kpi-badge warning">Review</span>
+                      </div>
+                      <p class="dealer-promo-mini-foot">Low attach or zero sales</p>
+                    </div>
+                  </article>
+                  <article class="card kpi-card dealer-promo-mini">
+                    <div class="kpi-card-body">
+                      <p class="dealer-promo-mini-metric">
+                        2 <span>Training Pending</span>
+                      </p>
+                      <div class="kpi-badge-row">
+                        <span class="kpi-badge warning">Due</span>
+                      </div>
+                      <p class="dealer-promo-mini-foot">Total Protection module</p>
+                    </div>
+                  </article>
+                  <article class="card kpi-card dealer-promo-mini">
+                    <div class="kpi-card-body">
+                      <p class="dealer-promo-mini-metric dealer-promo-mini-metric--risk">
+                        1 <span>Inactive for 7 Days</span>
+                      </p>
+                      <div class="kpi-badge-row">
+                        <span class="kpi-badge danger">Risk</span>
+                      </div>
+                      <p class="dealer-promo-mini-foot">Send reactivation nudge</p>
+                    </div>
+                  </article>
+                </div>
+
+                <!-- Promoter roster table -->
+                <article class="card dealer-promo-table-card">
+                  <div class="card-header">
+                    <h3 class="section-title">Promoter roster</h3>
+                  </div>
+                  <div class="dealer-promo-table-scroll">
+                    <table class="dealer-promo-table">
+                      <thead>
+                        <tr>
+                          <th>Promoter</th>
+                          <th>Sales</th>
+                          <th>Attach Rate</th>
+                          <th>Premium</th>
+                          <th class="dealer-promo-col-status">Status</th>
+                          <th class="dealer-promo-col-action">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td class="dealer-promo-name">Aarav Mehta</td>
+                          <td class="dealer-promo-num">48 sales</td>
+                          <td class="dealer-promo-num">34%</td>
+                          <td class="dealer-promo-num">₹1.8L</td>
+                          <td class="dealer-promo-col-status">
+                            <span class="badge success">Top Seller</span>
+                          </td>
+                          <td class="dealer-promo-col-action">
+                            <button type="button" class="secondary-button">Reward</button>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="dealer-promo-name">Vikram Sethi</td>
+                          <td class="dealer-promo-num">29 sales</td>
+                          <td class="dealer-promo-num">21%</td>
+                          <td class="dealer-promo-num">₹96K</td>
+                          <td class="dealer-promo-col-status"><span class="badge">Stable</span></td>
+                          <td class="dealer-promo-col-action">
+                            <button type="button" class="secondary-button">Coach</button>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="dealer-promo-name">Neha Rao</td>
+                          <td class="dealer-promo-num">8 sales</td>
+                          <td class="dealer-promo-num text-warning">9%</td>
+                          <td class="dealer-promo-num">₹28K</td>
+                          <td class="dealer-promo-col-status">
+                            <span class="badge warning">Low Attach</span>
+                          </td>
+                          <td class="dealer-promo-col-action">
+                            <button type="button" class="secondary-button">Train</button>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="dealer-promo-name">Rohit Jain</td>
+                          <td class="dealer-promo-num text-muted">0 sales</td>
+                          <td class="dealer-promo-num text-muted">0%</td>
+                          <td class="dealer-promo-num text-muted">₹0</td>
+                          <td class="dealer-promo-col-status">
+                            <span class="badge danger">Inactive</span>
+                          </td>
+                          <td class="dealer-promo-col-action">
+                            <button type="button" class="secondary-button">Nudge</button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </article>
+
+                <!-- Coaching insight + CTA -->
+                <div class="kpi-insight neutral dealer-promoter-footer">
+                  <p class="dealer-promoter-footer-text">
+                    Neha is active but has low attach rate. Recommend objection-handling training for Total
+                    Protection.
+                  </p>
+                  <button type="button" class="secondary-button">Send coaching nudge</button>
+                </div>
+              </section>
+
+              <!-- Primary: Campaign Performance (placeholder) -->
+              <section class="dealer-placeholder-section dashboard-section" aria-labelledby="ph-campaign">
+                <h2 id="ph-campaign" class="section-title">Campaign Performance</h2>
+              </section>
+
+              <!-- Primary: Claims & Service (placeholder) -->
+              <section class="dealer-placeholder-section dashboard-section" aria-labelledby="ph-claims">
+                <h2 id="ph-claims" class="section-title">Claims &amp; Service</h2>
+              </section>
+
+              <!-- Primary: Invoices & Reconciliation (placeholder) -->
+              <section class="dealer-placeholder-section dashboard-section" aria-labelledby="ph-invoices">
+                <h2 id="ph-invoices" class="section-title">Invoices &amp; Reconciliation</h2>
+              </section>
+
+              <!-- Primary: Approvals & Store Operations (placeholder) -->
+              <section class="dealer-placeholder-section dashboard-section" aria-labelledby="ph-approvals">
+                <h2 id="ph-approvals" class="section-title">Approvals &amp; Store Operations</h2>
+              </section>
+            </main>
+
+            <!-- Persistent right action panel -->
+            <aside class="dealer-right-panel" aria-label="Quick actions">
+              <!-- Right panel: Issue Insurance -->
+              <article class="card dealer-right-card dealer-right-primary">
+                <div class="card-header">
+                  <h2 class="section-title">Issue Insurance</h2>
+                  <span class="kpi-icon-chip" aria-hidden="true"><i data-lucide="shield-check"></i></span>
+                </div>
+                <p class="section-subtitle">
+                  Enter IMEI number or scan it to quickly issue the insurance.
+                </p>
+                <div class="dealer-form-grid">
+                  <div class="input-with-icon">
+                    <input class="input-field" type="text" placeholder="IMEI (15 digits)" />
+                    <button type="button" class="input-trailing-icon" aria-label="Scan barcode">
+                      <i data-lucide="barcode"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="dealer-right-actions">
+                  <button type="button" class="primary-button">Check Device &amp; Continue</button>
+                  <button type="button" class="secondary-button button-with-icon">
+                    <i data-lucide="history"></i>
+                    Resume saved sale
+                  </button>
+                </div>
+              </article>
+
+              <!-- Right panel: Next Best Action (accent blue) -->
+              <article class="card card-accent dealer-right-card">
+                <div class="card-header">
+                  <h2 class="section-title">Next Best Action</h2>
+                  <span class="kpi-icon-chip" aria-hidden="true"><i data-lucide="sparkles"></i></span>
+                </div>
+                <div class="dealer-nba-stack">
+                  <p class="section-subtitle">Attach rate drops after 6 PM.</p>
+                  <p class="kpi-secondary kpi-secondary--emphasis">
+                    Assign Aarav to billing counter from 6–9 PM.
+                  </p>
+                  <div class="dealer-nba-impact">
+                    <div class="kpi-meta-item">
+                      <p class="kpi-meta-label">Expected impact</p>
+                      <p class="kpi-meta-value">+22 policies</p>
+                    </div>
+                    <div class="kpi-meta-item">
+                      <p class="kpi-meta-label">Retained margin</p>
+                      <p class="kpi-meta-value">+₹5.8K</p>
+                    </div>
+                  </div>
+                  <div class="dealer-nba-action">
+                    <button type="button" class="secondary-button">Create Action Plan</button>
+                  </div>
+                </div>
+              </article>
+            </aside>
+          </div>
+
+          <footer class="dealer-brand-footer" role="contentinfo">
+            <span class="dealer-powered-label">Powered by</span>
+            <img src="../media/MPOS/Acko%20Logo.png" alt="Acko" width="120" height="24" />
+          </footer>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      lucide.createIcons();
+
+      (function () {
+        var search = document.getElementById("dealer-header-search");
+        if (!search) return;
+        var idle = search.getAttribute("data-placeholder-idle") || "";
+        var active = search.getAttribute("data-placeholder-active") || "";
+        search.addEventListener("focus", function () {
+          search.placeholder = active;
+        });
+        search.addEventListener("blur", function () {
+          search.placeholder = idle;
+        });
+      })();
+
+      (function () {
+        var root = document.querySelector("[data-dealer-notify]");
+        if (!root) return;
+        var btn = root.querySelector("[data-dealer-notify-toggle]");
+        var panel = root.querySelector("[data-dealer-notify-panel]");
+        if (!btn || !panel) return;
+
+        function setOpen(open) {
+          panel.hidden = !open;
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          setOpen(panel.hidden);
+        });
+
+        document.addEventListener("click", function (e) {
+          if (!root.contains(e.target)) setOpen(false);
+        });
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") setOpen(false);
+        });
+      })();
+    </script>
+  </body>
+</html>
